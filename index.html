@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Grocery Planner</title>
+<meta name="theme-color" content="#f7f2ef">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&family=Mukta:wght@500;600;700;800&family=Hind+Vadodara:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, friendly, soft; like a well-made habit app, readable by someone who reads slowly.
+   IDEA: a warm kitchen planner: greeting, this week's days, one reminder card, then the day's list.
+   PICTURE: glossy flat illustrations (bell, jar, clipboard, basket) on pastel cards; Phosphor duotone icons in pastel squares.
+   COLOUR and TYPE: off-white #f7f2ef, white cards, peach/green/pink/lilac/yellow/sky tints, orange #f26b1d accent, deep brown #5b2a0e buttons. Urbanist with Mukta and Hind Vadodara for Indian scripts.
+   LAYOUT: single column up to 560px, generous radius (20-28px), floating bottom bar, brown round + button. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f2ef,#18130f);--card:light-dark(#ffffff,#241d18);--ink:light-dark(#221913,#f6ece4);--mute:light-dark(#8b7d74,#b3a397);
+--line:light-dark(#efe5df,#382d25);--brown:light-dark(#5b2a0e,#f3a06b);--onBrown:light-dark(#ffffff,#1b120c);--orange:#f26b1d;
+--peach:light-dark(#fdd8bf,#4a2c1c);--peachInk:light-dark(#c2501a,#ffb68a);
+--green:light-dark(#e4efcc,#2c3620);--greenInk:light-dark(#567a1a,#b8dc7c);
+--pink:light-dark(#fbdcef,#43263a);--pinkInk:light-dark(#b0428f,#f3a3d6);
+--lilac:light-dark(#e7e0fb,#2f2945);--lilacInk:light-dark(#6a4fc2,#bcaaf5);
+--yellow:light-dark(#fbedc2,#3d331a);--yellowInk:light-dark(#a1700a,#f3cf6b);
+--sky:light-dark(#dbedf8,#1f3140);--skyInk:light-dark(#2f7aa8,#8cc6ea);
+--red:light-dark(#c2361b,#ff8a72);--redBg:light-dark(#fde3dc,#40201a);
+--shadow:0 1px 2px rgba(60,30,10,.04),0 6px 20px rgba(60,30,10,.06)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Urbanist","Mukta","Hind Vadodara",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,.tt{font-family:"Urbanist","Mukta","Hind Vadodara",sans-serif;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}button:disabled{cursor:default;opacity:.35}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.ic{width:1.25em;height:1.25em;flex:none;vertical-align:-.25em}
+.wrap{max-width:560px;margin:0 auto;padding:0 20px}
+/* header */
+.top{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding-top:22px;padding-bottom:6px}
+h1{margin:0;font-size:clamp(28px,8vw,36px);line-height:1.08;font-weight:700}
+.top.compact h1{font-size:22px}
+.sub{margin:6px 0 0;font-size:16px;color:var(--ink);opacity:.8}
+.hdr-r{display:flex;gap:8px;align-items:center}
+.chip{min-height:40px;padding:4px 12px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.avatar{width:56px;height:56px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ffe3a8,#f7c25c);color:#5b2a0e;font:800 22px/1 "Urbanist","Mukta",sans-serif;box-shadow:inset 0 -3px 0 rgba(0,0,0,.08);flex:none}
+.top.compact .avatar{width:44px;height:44px;font-size:18px}
+main{padding:10px 0 140px}
+/* week strip */
+.week{margin:14px 0 18px}
+.wk-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.wk-h b{font-size:15px}
+.wk-h button{width:40px;height:40px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.days .dn{font-size:14px;color:var(--mute);font-weight:600}
+.days .dn.cur{color:var(--ink);font-weight:800}
+.dbtn{position:relative;aspect-ratio:1;max-width:58px;width:100%;margin:6px auto 0;border-radius:50%;border:0;background:var(--card);font:600 18px/1 "Urbanist",sans-serif;box-shadow:var(--shadow);display:grid;place-items:center}
+.dbtn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.dbtn .dot{position:absolute;bottom:7px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--orange)}
+.dbtn.today:not([aria-pressed=true]){box-shadow:inset 0 0 0 2px var(--orange),var(--shadow)}
+/* hero reminder card */
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:center;padding:22px 20px;border-radius:26px;background:var(--peach);overflow:hidden;margin-bottom:22px}
+.hero h2{margin:0 0 6px;font-size:22px;font-weight:700}
+.hero p{margin:0 0 14px;font-size:15px;line-height:1.45;opacity:.85}
+.hero svg.art{width:120px;height:110px}
+.pillbtn{min-height:44px;padding:8px 20px;border-radius:24px;border:0;background:var(--brown);color:var(--onBrown);font-weight:700;font-size:16px;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.pillbtn.light{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+/* quick tiles */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px 12px 14px;border-radius:22px;border:0;text-align:start;min-height:150px}
+.tile svg.art{width:52px;height:52px}
+.tile .tt{font-size:18px;font-weight:700;line-height:1.1}
+.tile .d{font-size:13px;line-height:1.3;opacity:.75}
+.tile .n{position:absolute;top:12px;right:12px;min-width:28px;height:28px;padding:0 8px;border-radius:14px;background:var(--card);font-weight:800;font-size:15px;display:grid;place-items:center}
+.tile .n.alert{background:var(--orange);color:#fff}
+.t-peach{background:var(--peach);color:var(--peachInk)}.t-green{background:var(--green);color:var(--greenInk)}.t-pink{background:var(--pink);color:var(--pinkInk)}
+.t-lilac{background:var(--lilac);color:var(--lilacInk)}.t-yellow{background:var(--yellow);color:var(--yellowInk)}.t-sky{background:var(--sky);color:var(--skyInk)}
+.tiles .tile{color:var(--ink)}
+/* section heads */
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:6px 0 12px}
+.sec h2{margin:0;font-size:22px;font-weight:700}
+.sec .link{padding:0;min-height:0}
+.pagehead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.pagehead h2{margin:0;font-size:28px;font-weight:700}
+.hint{margin:0 0 12px;color:var(--mute);font-size:15px}
+.banner{background:var(--yellow);border-radius:20px;padding:14px 16px;margin-bottom:14px;font-size:15px}
+.banner .pillbtn{margin-top:10px}
+.soon{display:flex;align-items:center;gap:10px;width:100%;margin:-10px 0 22px;text-align:start;padding:12px 16px;border-radius:18px;border:0;background:var(--redBg);color:var(--ink);font-weight:700}
+.soon .ic{color:var(--red)}
+/* timeline (day agenda) */
+.tl{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:12px}
+.tl::before{content:"";position:absolute;left:13px;top:-12px;bottom:-12px;border-left:2px dotted var(--line)}
+.tl:first-child::before{top:50%}.tl:last-child::before{bottom:50%}.tl:only-child::before{display:none}
+.tick{position:relative;z-index:1;width:26px;height:26px;border-radius:50%;border:2px solid #cbbfb7;background:var(--bg);display:grid;place-items:center;padding:0;color:#fff}
+.tick.on{background:var(--orange);border-color:var(--orange)}
+.tick .ic{width:14px;height:14px}
+.tick.dot{border:0;background:transparent}.tick.dot::after{content:"";width:10px;height:10px;border-radius:50%;background:#cbbfb7}
+.card{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px;border-radius:22px;background:var(--card);box-shadow:var(--shadow);width:100%;text-align:start;border:0}
+.ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center}
+.ico .ic{width:28px;height:28px}.ico{overflow:hidden}.ico .pic{width:48px;height:48px}.ico .photo{width:100%;height:100%;object-fit:cover}
+.phbox{display:flex;gap:14px;align-items:center;margin:10px 0 4px}.phbox .ico{width:96px;height:96px;border-radius:22px;flex:none}.phbox .ico .pic{width:88px;height:88px}.phbox .acts{margin:0;flex-direction:column;align-items:flex-start;gap:6px}
+.card b{display:block;font-size:17px;font-weight:700;line-height:1.25}
+.card small{display:block;font-size:14px;color:var(--mute);line-height:1.3;margin-top:2px}
+.side{display:flex;flex-direction:column;align-items:center;gap:2px;padding-inline-start:12px;border-inline-start:1px solid var(--line);font-size:14px;color:var(--mute);min-width:62px}
+.side .ic{color:var(--ink);width:22px;height:22px}
+.card.done b{text-decoration:line-through;text-decoration-color:var(--orange);opacity:.7}
+/* lists */
+.seg{display:flex;gap:4px;padding:4px;border-radius:24px;background:var(--card);box-shadow:var(--shadow);margin-bottom:12px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:20px;background:transparent;font-weight:700;padding:4px 10px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.search{width:100%;min-height:50px;padding:8px 18px;border:0;border-radius:25px;background:var(--card);box-shadow:var(--shadow);font-size:16px;margin-bottom:4px}
+h2.cat{display:flex;align-items:center;gap:8px;font-size:18px;margin:22px 0 10px;font-weight:700}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:14px;margin-bottom:10px;background:var(--card);border-radius:22px;box-shadow:var(--shadow);width:100%;text-align:start;border:0}
+button.row{font:inherit}
+.row.out{box-shadow:inset 0 0 0 2px var(--red),var(--shadow)}.row.low{box-shadow:inset 0 0 0 2px var(--orange),var(--shadow)}
+.nm{display:block;font-weight:700;font-size:17px;line-height:1.25}
+.meta{display:block;font-size:14px;color:var(--mute);margin-top:2px;line-height:1.35}
+.meta b{color:var(--ink)}
+.cnt{text-align:center;white-space:nowrap;padding-inline-start:12px;border-inline-start:1px solid var(--line);min-width:64px}
+.cnt .num{display:block;font:800 28px/1 "Urbanist",sans-serif}
+.cnt small{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:10px;white-space:nowrap;margin:4px 4px 0 0}
+.pill.open{background:var(--peach);color:var(--peachInk)}.pill.cart{background:var(--ink);color:var(--bg)}.pill.out{background:var(--redBg);color:var(--red)}.pill.sm{background:var(--green);color:var(--greenInk)}
+.acts3{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.acts3 button{min-height:52px;padding:6px;border-radius:16px;border:0;font-weight:700;font-size:14px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.acts3 .ic{width:20px;height:20px}
+.counts{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);display:grid;place-items:center}
+.step button .ic{width:18px;height:18px}
+.step output{flex:1;min-width:40px;text-align:center;font:800 22px/1 "Urbanist",sans-serif}
+.cap{font-size:12px;color:var(--mute);font-weight:700;display:block;text-align:center;margin-bottom:4px}
+.oi{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px 12px;align-items:center;padding:14px;margin-bottom:10px;background:var(--card);border-radius:22px;box-shadow:var(--shadow)}
+.oi .line{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.btn{min-height:50px;padding:8px 20px;border-radius:25px;border:0;background:var(--card);box-shadow:var(--shadow);font-weight:700;font-size:16px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.btn.pri{background:var(--brown);color:var(--onBrown);box-shadow:none}
+.btn.wa{background:#1f9d55;color:#fff;box-shadow:none}
+.btn.danger{color:var(--red)}
+.btn.ok{background:var(--green);color:var(--greenInk);box-shadow:none}
+.btn.sm{min-height:40px;padding:4px 14px;font-size:14px}
+.link{background:none;border:0;padding:8px 0;color:var(--ink);font-weight:600;font-size:15px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.sec .link{text-decoration:none;color:var(--brown)}
+.empty{text-align:center;padding:24px 16px 32px;color:var(--mute)}
+.empty svg.art{width:150px;height:120px;display:block;margin:0 auto 8px}
+.empty .tt{font-size:22px;font-weight:700;color:var(--ink);margin-bottom:4px}
+.set{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+.set h2{margin:0 0 6px;font-size:19px;font-weight:700}
+label{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
+.field{width:100%;min-height:52px;padding:8px 16px;border:1.5px solid var(--line);border-radius:16px;background:var(--bg);font-size:16px}
+.big{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:10px;align-items:center;width:100%;text-align:start;padding:20px;margin-bottom:12px;border-radius:26px;border:0;background:var(--card);box-shadow:var(--shadow)}
+.big svg.art{width:84px;height:84px}
+.big .tt{display:block;font-size:22px;font-weight:700;line-height:1.15;margin-bottom:4px}
+.big span span{color:var(--mute);font-size:15px}
+.big.pri{background:var(--peach);box-shadow:none}.big.pri span span{color:var(--ink);opacity:.8}
+.err{color:var(--red);font-weight:700;margin:10px 0 0}
+.ok{color:var(--greenInk);font-weight:700;margin:10px 0 0}
+.code{font:800 clamp(28px,8vw,38px)/1.1 ui-monospace,monospace;letter-spacing:.08em;margin:6px 0}
+.mem{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.mem:last-child{border-bottom:0}
+.day{font-weight:800;margin:20px 0 8px;color:var(--mute);font-size:14px}
+.ev{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:12px 14px;margin-bottom:8px}
+.ev .w{font-size:13px;color:var(--mute)}.ev .w b{color:var(--ink);font-size:15px}
+/* month calendar */
+.month{background:var(--card);border-radius:26px;box-shadow:var(--shadow);padding:14px 12px 16px;margin-bottom:20px}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.mgrid .dn{font-size:12px;color:var(--mute);font-weight:700;padding:4px 0}
+.mgrid button{position:relative;aspect-ratio:1;border:0;border-radius:50%;background:transparent;font-weight:700;font-size:15px;max-width:46px;width:100%;margin:0 auto}
+.mgrid button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mgrid button.today:not([aria-pressed=true]){box-shadow:inset 0 0 0 2px var(--orange)}
+.mgrid button .dot{position:absolute;bottom:4px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--orange)}
+/* nav, fab, sheets */
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;width:min(calc(100% - 24px),536px);display:flex;gap:2px;padding:6px;background:var(--card);border-radius:28px;box-shadow:0 10px 30px rgba(60,30,10,.16)}
+nav[hidden]{display:none}
+nav button{position:relative;flex:1;min-height:58px;padding:4px 1px;border:0;border-radius:22px;background:transparent;font-weight:700;font-size:12px;line-height:1.1;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav .ic{width:24px;height:24px}
+nav button[aria-selected=true]{background:var(--peach);color:var(--ink)}
+.badge{position:absolute;top:3px;inset-inline-end:calc(50% - 24px);min-width:20px;padding:0 6px;border-radius:10px;background:var(--orange);color:#fff;font-size:11px;line-height:20px;font-weight:800}
+.fab{position:fixed;inset-inline-end:max(20px,calc(50vw - 260px));bottom:calc(100px + env(safe-area-inset-bottom));z-index:4;width:64px;height:64px;border-radius:50%;border:0;background:var(--brown);color:var(--onBrown);box-shadow:0 10px 24px rgba(91,42,14,.35);display:grid;place-items:center}
+.fab[hidden]{display:none}.fab .ic{width:28px;height:28px}
+.fab.alone{bottom:calc(24px + env(safe-area-inset-bottom))}
+.sheet{position:fixed;inset:0;background:rgba(34,25,19,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.on{display:flex}
+.box{width:100%;max-width:560px;background:var(--card);border-radius:28px 28px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+@media(min-width:620px){.sheet{align-items:center;padding:16px}.box{border-radius:28px}}
+.box h2{margin:0 0 4px;font-size:22px;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.presets button{min-height:36px;padding:4px 12px;border-radius:18px;border:0;background:var(--bg);font-size:14px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:calc(178px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,520px);display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--ink);color:var(--bg);padding:10px 10px 10px 18px;border-radius:20px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+.toast.on{opacity:1;pointer-events:auto}
+.toast button{flex:none;min-height:40px;padding:4px 14px;border-radius:14px;border:0;background:var(--orange);color:#fff;font-weight:800}
+.toast button[hidden]{display:none}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.hist{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;margin-top:8px;font-size:13px}
+.hist .bar{height:8px;border-radius:4px;margin:2px 0;min-width:2px}.bar.u,.key.u{background:var(--orange)}.bar.b,.key.b{background:#8fbf45}
+.hv{white-space:nowrap;text-align:end}.key{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px}
+.sug{margin-top:8px;min-height:36px;padding:4px 14px;border-radius:18px;border:1.5px dashed var(--orange);background:var(--peach);color:var(--ink);font-size:13px;font-weight:700}
+.langlist button{display:flex;width:100%;justify-content:space-between;align-items:center;min-height:56px;padding:8px 16px;margin-bottom:8px;border-radius:18px;border:0;background:var(--bg);font-size:18px;font-weight:700}
+.langlist button[aria-pressed=true]{background:var(--peach)}
+@media(max-width:400px){.ico .pic{width:42px;height:42px}.wrap{padding:0 16px}.tile{min-height:140px;padding:12px 10px}.tile .tt{font-size:16px}.hero{grid-template-columns:minmax(0,1fr) 92px;padding:18px 16px}.hero svg.art{width:92px;height:86px}.row,.card,.oi{grid-template-columns:44px minmax(0,1fr) auto;padding:12px}.ico{width:44px;height:44px;border-radius:14px}.ico .ic{width:24px;height:24px}}
+@media(prefers-reduced-motion:no-preference){.hero svg.art .ring{transform-origin:60px 18px;animation:ring 2.4s ease-in-out infinite}}
+@keyframes ring{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(9deg)}82%{transform:rotate(-8deg)}89%{transform:rotate(5deg)}95%{transform:rotate(-3deg)}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<!-- Icons: Phosphor Icons (MIT licence, phosphoricons.com) -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-house" viewBox="0 0 256 256"><path d="M216,120v96H152V152H104v64H40V120a8,8,0,0,1,2.34-5.66l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,216,120Z" opacity="0.2"/><path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/></symbol><symbol id="i-package" viewBox="0 0 256 256"><path d="M128,129.09V232a8,8,0,0,1-3.84-1l-88-48.18a8,8,0,0,1-4.16-7V80.18a8,8,0,0,1,.7-3.25Z" opacity="0.2"/><path d="M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32l80.34,44-29.77,16.3-80.35-44ZM128,120,47.66,76l33.9-18.56,80.34,44ZM40,90l80,43.78v85.79L40,175.82Zm176,85.78h0l-80,43.79V133.82l32-17.51V152a8,8,0,0,0,16,0V107.55L216,90v85.77Z"/></symbol><symbol id="i-basket" viewBox="0 0 256 256"><path d="M232,88,216.93,201.06A8,8,0,0,1,209,208H47a8,8,0,0,1-7.93-6.94L24,88Z" opacity="0.2"/><path d="M136,120v56a8,8,0,0,1-16,0V120a8,8,0,0,1,16,0Zm36.84-.8-5.6,56A8,8,0,0,0,174.4,184a7.32,7.32,0,0,0,.81,0,8,8,0,0,0,7.95-7.2l5.6-56a8,8,0,0,0-15.92-1.6Zm-89.68,0a8,8,0,0,0-15.92,1.6l5.6,56a8,8,0,0,0,8,7.2,7.32,7.32,0,0,0,.81,0,8,8,0,0,0,7.16-8.76ZM239.93,89.06,224.86,202.12A16.06,16.06,0,0,1,209,216H47a16.06,16.06,0,0,1-15.86-13.88L16.07,89.06A8,8,0,0,1,24,80H68.37L122,18.73a8,8,0,0,1,12,0L187.63,80H232a8,8,0,0,1,7.93,9.06ZM89.63,80h76.74L128,36.15ZM222.86,96H33.14L47,200H209Z"/></symbol><symbol id="i-shopping-cart" viewBox="0 0 256 256"><path d="M224,64l-12.16,66.86A16,16,0,0,1,196.1,144H70.55L56,64Z" opacity="0.2"/><path d="M230.14,58.87A8,8,0,0,0,224,56H62.68L56.6,22.57A8,8,0,0,0,48.73,16H24a8,8,0,0,0,0,16h18L67.56,172.29a24,24,0,0,0,5.33,11.27,28,28,0,1,0,44.4,8.44h45.42A27.75,27.75,0,0,0,160,204a28,28,0,1,0,28-28H91.17a8,8,0,0,1-7.87-6.57L80.13,152h116a24,24,0,0,0,23.61-19.71l12.16-66.86A8,8,0,0,0,230.14,58.87ZM104,204a12,12,0,1,1-12-12A12,12,0,0,1,104,204Zm96,0a12,12,0,1,1-12-12A12,12,0,0,1,200,204Zm4-74.57A8,8,0,0,1,196.1,136H77.22L65.59,72H214.41Z"/></symbol><symbol id="i-bell" viewBox="0 0 256 256"><path d="M208,192H48a8,8,0,0,1-6.88-12C47.71,168.6,56,139.81,56,104a72,72,0,0,1,144,0c0,35.82,8.3,64.6,14.9,76A8,8,0,0,1,208,192Z" opacity="0.2"/><path d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z"/></symbol><symbol id="i-bell-ringing" viewBox="0 0 256 256"><path d="M208,192H48a8,8,0,0,1-6.88-12C47.71,168.6,56,147.81,56,112a72,72,0,0,1,144,0c0,35.82,8.3,56.6,14.9,68A8,8,0,0,1,208,192Z" opacity="0.2"/><path d="M224,71.1a8,8,0,0,1-10.78-3.42,94.13,94.13,0,0,0-33.46-36.91,8,8,0,1,1,8.54-13.54,111.46,111.46,0,0,1,39.12,43.09A8,8,0,0,1,224,71.1ZM35.71,72a8,8,0,0,0,7.1-4.32A94.13,94.13,0,0,1,76.27,30.77a8,8,0,1,0-8.54-13.54A111.46,111.46,0,0,0,28.61,60.32,8,8,0,0,0,35.71,72Zm186.1,103.94A16,16,0,0,1,208,200H167.2a40,40,0,0,1-78.4,0H48a16,16,0,0,1-13.79-24.06C43.22,160.39,48,138.28,48,112a80,80,0,0,1,160,0C208,138.27,212.78,160.38,221.81,175.94ZM150.62,200H105.38a24,24,0,0,0,45.24,0ZM208,184c-10.64-18.27-16-42.49-16-72a64,64,0,0,0-128,0c0,29.52-5.38,53.74-16,72Z"/></symbol><symbol id="i-calendar-blank" viewBox="0 0 256 256"><path d="M216,48V88H40V48a8,8,0,0,1,8-8H208A8,8,0,0,1,216,48Z" opacity="0.2"/><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z"/></symbol><symbol id="i-calendar-plus" viewBox="0 0 256 256"><path d="M216,48V88H40V48a8,8,0,0,1,8-8H208A8,8,0,0,1,216,48Z" opacity="0.2"/><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Zm-48-56a8,8,0,0,1-8,8H136v16a8,8,0,0,1-16,0V160H104a8,8,0,0,1,0-16h16V128a8,8,0,0,1,16,0v16h16A8,8,0,0,1,160,152Z"/></symbol><symbol id="i-clock" viewBox="0 0 256 256"><path d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" opacity="0.2"/><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z"/></symbol><symbol id="i-list-checks" viewBox="0 0 256 256"><path d="M216,64V192H128V64Z" opacity="0.2"/><path d="M224,128a8,8,0,0,1-8,8H128a8,8,0,0,1,0-16h88A8,8,0,0,1,224,128ZM128,72h88a8,8,0,0,0,0-16H128a8,8,0,0,0,0,16Zm88,112H128a8,8,0,0,0,0,16h88a8,8,0,0,0,0-16ZM82.34,42.34,56,68.69,45.66,58.34A8,8,0,0,0,34.34,69.66l16,16a8,8,0,0,0,11.32,0l32-32A8,8,0,0,0,82.34,42.34Zm0,64L56,132.69,45.66,122.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Zm0,64L56,196.69,45.66,186.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Z"/></symbol><symbol id="i-grains" viewBox="0 0 256 256"><path d="M208,64v56a80,80,0,0,0-80,80,80,80,0,0,0-80-80V64a79.67,79.67,0,0,1,36.05,8.59v0C95.62,40.19,128,24,128,24S160.39,40.19,172,72.58h0A79.6,79.6,0,0,1,208,64Z" opacity="0.2"/><path d="M208,56a87.53,87.53,0,0,0-31.85,6c-14.32-29.7-43.25-44.46-44.57-45.13a8,8,0,0,0-7.16,0c-1.33.67-30.25,15.43-44.57,45.13A87.53,87.53,0,0,0,48,56a8,8,0,0,0-8,8v80a88,88,0,0,0,176,0V64A8,8,0,0,0,208,56ZM120,215.56A72.1,72.1,0,0,1,56,144V128.44A72.1,72.1,0,0,1,120,200Zm0-66.1a88,88,0,0,0-64-37.09V72.44A72.1,72.1,0,0,1,120,144ZM94.15,69.11C103.37,49.89,120.58,37.76,128,33.2c7.44,4.54,24.6,16.6,33.84,35.91A88.51,88.51,0,0,0,128,107.36,88.51,88.51,0,0,0,94.15,69.11ZM200,144a72.1,72.1,0,0,1-64,71.56V200a72.1,72.1,0,0,1,64-71.56Zm0-31.63a88,88,0,0,0-64,37.09V144a72.1,72.1,0,0,1,64-71.56Z"/></symbol><symbol id="i-bowl-steam" viewBox="0 0 256 256"><path d="M224,120a96,96,0,0,1-56,87.3V216a8,8,0,0,1-8,8H96a8,8,0,0,1-8-8v-8.7A96,96,0,0,1,32,120Z" opacity="0.2"/><path d="M81.77,55c5.35-6.66,6.67-11.16,6.12-13.14-.42-1.49-2.41-2.26-2.43-2.26A8,8,0,0,1,88,24a8.11,8.11,0,0,1,2.38.36c1,.31,9.91,3.33,12.79,12.76,2.46,8.07-.55,17.45-8.94,27.89-5.35,6.66-6.67,11.16-6.12,13.14.42,1.49,2.37,2.24,2.39,2.25A8,8,0,0,1,88,96a8.11,8.11,0,0,1-2.38-.36c-1-.31-9.91-3.33-12.79-12.76C70.37,74.81,73.38,65.43,81.77,55Zm31.06,27.89c2.88,9.43,11.79,12.45,12.79,12.76A8.11,8.11,0,0,0,128,96a8,8,0,0,0,2.5-15.6s-2-.76-2.39-2.25c-.55-2,.77-6.48,6.12-13.14,8.39-10.44,11.4-19.82,8.94-27.89-2.88-9.43-11.78-12.45-12.79-12.76A8.11,8.11,0,0,0,128,24a8,8,0,0,0-2.54,15.59s2,.77,2.43,2.26c.55,2-.77,6.48-6.12,13.14C113.38,65.43,110.37,74.81,112.83,82.88Zm40,0c2.88,9.43,11.79,12.45,12.79,12.76A8.11,8.11,0,0,0,168,96a8,8,0,0,0,2.5-15.6s-2-.76-2.39-2.25c-.55-2,.77-6.48,6.12-13.14,8.39-10.44,11.4-19.82,8.94-27.89-2.88-9.43-11.78-12.45-12.79-12.76A8.11,8.11,0,0,0,168,24a8,8,0,0,0-2.54,15.59s2,.77,2.43,2.26c.55,2-.77,6.48-6.12,13.14C153.38,65.43,150.37,74.81,152.83,82.88ZM232,120a104.35,104.35,0,0,1-56,92.28V216a16,16,0,0,1-16,16H96a16,16,0,0,1-16-16v-3.72A104.35,104.35,0,0,1,24,120a8,8,0,0,1,8-8H224A8,8,0,0,1,232,120Zm-16.37,8H40.37a88.29,88.29,0,0,0,51,72A8,8,0,0,1,96,207.29V216h64v-8.71a8,8,0,0,1,4.66-7.27A88.29,88.29,0,0,0,215.63,128Z"/></symbol><symbol id="i-pepper" viewBox="0 0 256 256"><path d="M214.83,92.58,192,104,160,88l-32,16L105.17,92.58a56,56,0,0,1,109.66,0Z" opacity="0.2"/><path d="M167.27,40.42A40.06,40.06,0,0,0,128,8a8,8,0,0,0,0,16,24,24,0,0,1,22.85,16.66A64.08,64.08,0,0,0,96,104c0,46.75-25.75,78-76.53,93a16,16,0,0,0,1.77,31.13A264.8,264.8,0,0,0,66.75,232c40.78,0,86.16-9.15,117.53-35.46C210.64,174.44,224,143.3,224,104h0A64.07,64.07,0,0,0,167.27,40.42ZM160,56a48.07,48.07,0,0,1,45.37,32.37L192,95,163.58,80.83a8,8,0,0,0-7.16,0L128,95l-13.37-6.68A48.08,48.08,0,0,1,160,56Zm14,128.3c-18,15.07-43.6,25.26-74.12,29.47A254.41,254.41,0,0,1,24,212.37h0v0c57.23-16.87,87.63-54,88-107.42l12.44,6.22a8,8,0,0,0,7.16,0L160,96.93l28.42,14.21a8,8,0,0,0,7.16,0l12.41-6.2C207.78,138.84,196.35,165.54,174,184.29Z"/></symbol><symbol id="i-drop" viewBox="0 0 256 256"><path d="M208,144a80,80,0,0,1-160,0c0-72,80-128,80-128S208,72,208,144Z" opacity="0.2"/><path d="M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"/></symbol><symbol id="i-coffee" viewBox="0 0 256 256"><path d="M208,88v48a88,88,0,0,1-51.3,80H83.3A88,88,0,0,1,32,136V88Z" opacity="0.2"/><path d="M80,56V24a8,8,0,0,1,16,0V56a8,8,0,0,1-16,0Zm40,8a8,8,0,0,0,8-8V24a8,8,0,0,0-16,0V56A8,8,0,0,0,120,64Zm32,0a8,8,0,0,0,8-8V24a8,8,0,0,0-16,0V56A8,8,0,0,0,152,64Zm96,56v8a40,40,0,0,1-37.51,39.91,96.59,96.59,0,0,1-27,40.09H208a8,8,0,0,1,0,16H32a8,8,0,0,1,0-16H56.54A96.3,96.3,0,0,1,24,136V88a8,8,0,0,1,8-8H208A40,40,0,0,1,248,120ZM200,96H40v40a80.27,80.27,0,0,0,45.12,72h69.76A80.27,80.27,0,0,0,200,136Zm32,24a24,24,0,0,0-16-22.62V136a95.78,95.78,0,0,1-1.2,15A24,24,0,0,0,232,128Z"/></symbol><symbol id="i-cookie" viewBox="0 0 256 256"><path d="M224,128a96,96,0,1,1-96-96,48,48,0,0,0,48,48A48,48,0,0,0,224,128Z" opacity="0.2"/><path d="M164.49,163.51a12,12,0,1,1-17,0A12,12,0,0,1,164.49,163.51Zm-81-8a12,12,0,1,0,17,0A12,12,0,0,0,83.51,155.51Zm9-39a12,12,0,1,0-17,0A12,12,0,0,0,92.49,116.49Zm48-1a12,12,0,1,0,0,17A12,12,0,0,0,140.49,115.51ZM232,128A104,104,0,1,1,128,24a8,8,0,0,1,8,8,40,40,0,0,0,40,40,8,8,0,0,1,8,8,40,40,0,0,0,40,40A8,8,0,0,1,232,128Zm-16.31,7.39A56.13,56.13,0,0,1,168.5,87.5a56.13,56.13,0,0,1-47.89-47.19,88,88,0,1,0,95.08,95.08Z"/></symbol><symbol id="i-broom" viewBox="0 0 256 256"><path d="M192.8,165.12,43.93,105.57A110.88,110.88,0,0,1,61.47,82.38a8,8,0,0,1,8.67-1.81L95.52,90.85a16,16,0,0,0,20.82-9l21-53.1c4.15-10,15.47-15.33,25.63-11.53a20,20,0,0,1,11.51,26.39L153.13,96.71a16,16,0,0,0,8.93,20.75L187,127.3a8,8,0,0,1,5,7.43V152A104.58,104.58,0,0,0,192.8,165.12Z" opacity="0.2"/><path d="M235.5,216.81c-22.56-11-35.5-34.58-35.5-64.8V134.73a15.94,15.94,0,0,0-10.09-14.87L165,110a8,8,0,0,1-4.48-10.34l21.32-53a28,28,0,0,0-16.1-37,28.14,28.14,0,0,0-35.82,16,.61.61,0,0,0,0,.12L108.9,79a8,8,0,0,1-10.37,4.49L73.11,73.14A15.89,15.89,0,0,0,55.74,76.8C34.68,98.45,24,123.75,24,152a111.45,111.45,0,0,0,31.18,77.53A8,8,0,0,0,61,232H232a8,8,0,0,0,3.5-15.19ZM67.14,88l25.41,10.3a24,24,0,0,0,31.23-13.45l21-53c2.56-6.11,9.47-9.27,15.43-7a12,12,0,0,1,6.88,15.92L145.69,93.76a24,24,0,0,0,13.43,31.14L184,134.73V152c0,.33,0,.66,0,1L55.77,101.71A108.84,108.84,0,0,1,67.14,88Zm48,128a87.53,87.53,0,0,1-24.34-42,8,8,0,0,0-15.49,4,105.16,105.16,0,0,0,18.36,38H64.44A95.54,95.54,0,0,1,40,152a85.9,85.9,0,0,1,7.73-36.29l137.8,55.12c3,18,10.56,33.48,21.89,45.16Z"/></symbol><symbol id="i-hand-soap" viewBox="0 0 256 256"><path d="M208,136v80a8,8,0,0,1-8,8H56a8,8,0,0,1-8-8V136a32,32,0,0,1,32-32h96A32,32,0,0,1,208,136Z" opacity="0.2"/><path d="M184,96.8V88a32,32,0,0,0-32-32H136V32h32a8,8,0,0,1,8,8,8,8,0,0,0,16,0,24,24,0,0,0-24-24H104a8,8,0,0,0,0,16h16V56H104A32,32,0,0,0,72,88v8.8A40.07,40.07,0,0,0,40,136v80a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V136A40.07,40.07,0,0,0,184,96.8ZM104,72h48a16,16,0,0,1,16,16v8H88V88A16,16,0,0,1,104,72Zm96,144H56V136a24,24,0,0,1,24-24h96a24,24,0,0,1,24,24v80Z"/></symbol><symbol id="i-gear" viewBox="0 0 256 256"><path d="M207.86,123.18l16.78-21a99.14,99.14,0,0,0-10.07-24.29l-26.7-3a81,81,0,0,0-6.81-6.81l-3-26.71a99.43,99.43,0,0,0-24.3-10l-21,16.77a81.59,81.59,0,0,0-9.64,0l-21-16.78A99.14,99.14,0,0,0,77.91,41.43l-3,26.7a81,81,0,0,0-6.81,6.81l-26.71,3a99.43,99.43,0,0,0-10,24.3l16.77,21a81.59,81.59,0,0,0,0,9.64l-16.78,21a99.14,99.14,0,0,0,10.07,24.29l26.7,3a81,81,0,0,0,6.81,6.81l3,26.71a99.43,99.43,0,0,0,24.3,10l21-16.77a81.59,81.59,0,0,0,9.64,0l21,16.78a99.14,99.14,0,0,0,24.29-10.07l3-26.7a81,81,0,0,0,6.81-6.81l26.71-3a99.43,99.43,0,0,0,10-24.3l-16.77-21A81.59,81.59,0,0,0,207.86,123.18ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z" opacity="0.2"/><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.6,107.6,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.29,107.29,0,0,0-26.25-10.86,8,8,0,0,0-7.06,1.48L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.6,107.6,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5-1.75h-.48a73.93,73.93,0,0,1-8.68,0,8.06,8.06,0,0,0-5.48,1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14A8,8,0,0,0,82.89,69L85.4,46.43a91.32,91.32,0,0,1,15-6.23l17.74,14.19a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8.06,8.06,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z"/></symbol><symbol id="i-users-three" viewBox="0 0 256 256"><path d="M168,144a40,40,0,1,1-40-40A40,40,0,0,1,168,144ZM64,56A32,32,0,1,0,96,88,32,32,0,0,0,64,56Zm128,0a32,32,0,1,0,32,32A32,32,0,0,0,192,56Z" opacity="0.2"/><path d="M244.8,150.4a8,8,0,0,1-11.2-1.6A51.6,51.6,0,0,0,192,128a8,8,0,0,1,0-16,24,24,0,1,0-23.24-30,8,8,0,1,1-15.5-4A40,40,0,1,1,219,117.51a67.94,67.94,0,0,1,27.43,21.68A8,8,0,0,1,244.8,150.4ZM190.92,212a8,8,0,1,1-13.85,8,57,57,0,0,0-98.15,0,8,8,0,1,1-13.84-8,72.06,72.06,0,0,1,33.74-29.92,48,48,0,1,1,58.36,0A72.06,72.06,0,0,1,190.92,212ZM128,176a32,32,0,1,0-32-32A32,32,0,0,0,128,176ZM72,120a8,8,0,0,0-8-8A24,24,0,1,1,87.24,82a8,8,0,1,0,15.5-4A40,40,0,1,0,37,117.51,67.94,67.94,0,0,0,9.6,139.19a8,8,0,1,0,12.8,9.61A51.6,51.6,0,0,1,64,128,8,8,0,0,0,72,120Z"/></symbol><symbol id="i-whatsapp-logo" viewBox="0 0 256 256"><path d="M128,32A96,96,0,0,0,44.89,176.07L32.42,213.46a8,8,0,0,0,10.12,10.12l37.39-12.47A96,96,0,1,0,128,32Zm24,152a80,80,0,0,1-80-80,32,32,0,0,1,32-32l16,32-12.32,18.47a48.19,48.19,0,0,0,25.85,25.85L152,136l32,16A32,32,0,0,1,152,184Z" opacity="0.2"/><path d="M187.58,144.84l-32-16a8,8,0,0,0-8,.5l-14.69,9.8a40.55,40.55,0,0,1-16-16l9.8-14.69a8,8,0,0,0,.5-8l-16-32A8,8,0,0,0,104,64a40,40,0,0,0-40,40,88.1,88.1,0,0,0,88,88,40,40,0,0,0,40-40A8,8,0,0,0,187.58,144.84ZM152,176a72.08,72.08,0,0,1-72-72A24,24,0,0,1,99.29,80.46l11.48,23L101,118a8,8,0,0,0-.73,7.51,56.47,56.47,0,0,0,30.15,30.15A8,8,0,0,0,138,155l14.62-9.74,23,11.48A24,24,0,0,1,152,176ZM128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z"/></symbol><symbol id="i-copy" viewBox="0 0 256 256"><path d="M216,40V168H168V88H88V40Z" opacity="0.2"/><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></symbol><symbol id="i-trash" viewBox="0 0 256 256"><path d="M200,56V208a8,8,0,0,1-8,8H64a8,8,0,0,1-8-8V56Z" opacity="0.2"/><path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"/></symbol><symbol id="i-arrow-counter-clockwise" viewBox="0 0 256 256"><path d="M216,128a88,88,0,1,1-88-88A88,88,0,0,1,216,128Z" opacity="0.2"/><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z"/></symbol><symbol id="i-warning" viewBox="0 0 256 256"><path d="M215.46,216H40.54C27.92,216,20,202.79,26.13,192.09L113.59,40.22c6.3-11,22.52-11,28.82,0l87.46,151.87C236,202.79,228.08,216,215.46,216Z" opacity="0.2"/><path d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z"/></symbol><symbol id="i-clock-counter-clockwise" viewBox="0 0 256 256"><path d="M216,128a88,88,0,1,1-88-88A88,88,0,0,1,216,128Z" opacity="0.2"/><path d="M136,80v43.47l36.12,21.67a8,8,0,0,1-8.24,13.72l-40-24A8,8,0,0,1,120,128V80a8,8,0,0,1,16,0Zm-8-48A95.44,95.44,0,0,0,60.08,60.15C52.81,67.51,46.35,74.59,40,82V64a8,8,0,0,0-16,0v40a8,8,0,0,0,8,8H72a8,8,0,0,0,0-16H49c7.15-8.42,14.27-16.35,22.39-24.57a80,80,0,1,1,1.66,114.75,8,8,0,1,0-11,11.64A96,96,0,1,0,128,32Z"/></symbol><symbol id="i-jar" viewBox="0 0 256 256"><path d="M208,88V200a32,32,0,0,1-32,32H80a32,32,0,0,1-32-32V88A32,32,0,0,1,80,56h96A32,32,0,0,1,208,88Z" opacity="0.2"/><path d="M184,48.81V32a16,16,0,0,0-16-16H88A16,16,0,0,0,72,32V48.81A40.05,40.05,0,0,0,40,88V200a40,40,0,0,0,40,40h96a40,40,0,0,0,40-40V88A40.05,40.05,0,0,0,184,48.81ZM168,48H152V32h16Zm-48,0V32h16V48ZM104,32V48H88V32Zm96,168a24,24,0,0,1-24,24H80a24,24,0,0,1-24-24V88A24,24,0,0,1,80,64h96a24,24,0,0,1,24,24Z"/></symbol><symbol id="i-storefront" viewBox="0 0 256 256"><path d="M224,96v16a32,32,0,0,1-64,0V96H96v16a32,32,0,0,1-64,0V96L46.34,45.8A8,8,0,0,1,54,40H202a8,8,0,0,1,7.69,5.8Z" opacity="0.2"/><path d="M231.69,93.81,217.35,43.6A16.07,16.07,0,0,0,202,32H54A16.07,16.07,0,0,0,38.65,43.6L24.31,93.81A7.94,7.94,0,0,0,24,96v16a40,40,0,0,0,16,32v72a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V144a40,40,0,0,0,16-32V96A7.94,7.94,0,0,0,231.69,93.81ZM54,48H202l11.42,40H42.61Zm98,56v8a24,24,0,0,1-48,0v-8ZM51.06,132.2A24,24,0,0,1,40,112v-8H88v8a24,24,0,0,1-35.12,21.26A7.88,7.88,0,0,0,51.06,132.2ZM200,208H56V151.2a40.57,40.57,0,0,0,8,.8,40,40,0,0,0,32-16,40,40,0,0,0,64,0,40,40,0,0,0,32,16,40.57,40.57,0,0,0,8-.8Zm16-96a24,24,0,0,1-11.07,20.2,8.08,8.08,0,0,0-1.8,1.05A24,24,0,0,1,168,112v-8h48Z"/></symbol><symbol id="i-note-pencil" viewBox="0 0 256 256"><path d="M200,88l-72,72H96V128l72-72Z" opacity="0.2"/><path d="M229.66,58.34l-32-32a8,8,0,0,0-11.32,0l-96,96A8,8,0,0,0,88,128v32a8,8,0,0,0,8,8h32a8,8,0,0,0,5.66-2.34l96-96A8,8,0,0,0,229.66,58.34ZM124.69,152H104V131.31l64-64L188.69,88ZM200,76.69,179.31,56,192,43.31,212.69,64ZM224,128v80a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V48A16,16,0,0,1,48,32h80a8,8,0,0,1,0,16H48V208H208V128a8,8,0,0,1,16,0Z"/></symbol><symbol id="i-repeat" viewBox="0 0 256 256"><path d="M224,64v64a64,64,0,0,1-64,64H32V128A64,64,0,0,1,96,64Z" opacity="0.2"/><path d="M24,128A72.08,72.08,0,0,1,96,56H204.69L194.34,45.66a8,8,0,0,1,11.32-11.32l24,24a8,8,0,0,1,0,11.32l-24,24a8,8,0,0,1-11.32-11.32L204.69,72H96a56.06,56.06,0,0,0-56,56,8,8,0,0,1-16,0Zm200-8a8,8,0,0,0-8,8,56.06,56.06,0,0,1-56,56H51.31l10.35-10.34a8,8,0,0,0-11.32-11.32l-24,24a8,8,0,0,0,0,11.32l24,24a8,8,0,0,0,11.32-11.32L51.31,200H160a72.08,72.08,0,0,0,72-72A8,8,0,0,0,224,120Z"/></symbol><symbol id="i-translate" viewBox="0 0 256 256"><path d="M224,184H144l40-80ZM96,127.56h0A95.78,95.78,0,0,0,128,56H64A95.78,95.78,0,0,0,96,127.56Z" opacity="0.2"/><path d="M247.15,212.42l-56-112a8,8,0,0,0-14.31,0l-21.71,43.43A88,88,0,0,1,108,126.93,103.65,103.65,0,0,0,135.69,64H160a8,8,0,0,0,0-16H104V32a8,8,0,0,0-16,0V48H32a8,8,0,0,0,0,16h87.63A87.7,87.7,0,0,1,96,116.35a87.74,87.74,0,0,1-19-31,8,8,0,1,0-15.08,5.34A103.63,103.63,0,0,0,84,127a87.55,87.55,0,0,1-52,17,8,8,0,0,0,0,16,103.46,103.46,0,0,0,64-22.08,104.18,104.18,0,0,0,51.44,21.31l-26.6,53.19a8,8,0,0,0,14.31,7.16L148.94,192h70.11l13.79,27.58A8,8,0,0,0,240,224a8,8,0,0,0,7.15-11.58ZM156.94,176,184,121.89,211.05,176Z"/></symbol><symbol id="i-sparkle" viewBox="0 0 256 256"><path d="M194.82,151.43l-55.09,20.3-20.3,55.09a7.92,7.92,0,0,1-14.86,0l-20.3-55.09-55.09-20.3a7.92,7.92,0,0,1,0-14.86l55.09-20.3,20.3-55.09a7.92,7.92,0,0,1,14.86,0l20.3,55.09,55.09,20.3A7.92,7.92,0,0,1,194.82,151.43Z" opacity="0.2"/><path d="M197.58,129.06,146,110l-19-51.62a15.92,15.92,0,0,0-29.88,0L78,110l-51.62,19a15.92,15.92,0,0,0,0,29.88L78,178l19,51.62a15.92,15.92,0,0,0,29.88,0L146,178l51.62-19a15.92,15.92,0,0,0,0-29.88ZM137,164.22a8,8,0,0,0-4.74,4.74L112,223.85,91.78,169A8,8,0,0,0,87,164.22L32.15,144,87,123.78A8,8,0,0,0,91.78,119L112,64.15,132.22,119a8,8,0,0,0,4.74,4.74L191.85,144ZM144,40a8,8,0,0,1,8-8h16V16a8,8,0,0,1,16,0V32h16a8,8,0,0,1,0,16H184V64a8,8,0,0,1-16,0V48H152A8,8,0,0,1,144,40ZM248,88a8,8,0,0,1-8,8h-8v8a8,8,0,0,1-16,0V96h-8a8,8,0,0,1,0-16h8V72a8,8,0,0,1,16,0v8h8A8,8,0,0,1,248,88Z"/></symbol><symbol id="i-tray-arrow-down" viewBox="0 0 256 256"><path d="M216,48V160H179.31a8,8,0,0,0-5.66,2.34l-19.31,19.32a8,8,0,0,1-5.66,2.34H107.31a8,8,0,0,1-5.66-2.34L82.34,162.34A8,8,0,0,0,76.68,160H40V48a8,8,0,0,1,8-8H208A8,8,0,0,1,216,48Z" opacity="0.2"/><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,16V152h-28.7A15.86,15.86,0,0,0,168,156.69L148.69,176H107.31L88,156.68A15.89,15.89,0,0,0,76.69,152H48V48Zm0,160H48V168H76.69L96,187.32A15.89,15.89,0,0,0,107.31,192h41.38A15.86,15.86,0,0,0,160,187.31L179.31,168H208v40ZM90.34,125.66a8,8,0,0,1,11.32-11.32L120,132.69V72a8,8,0,0,1,16,0v60.69l18.34-18.35a8,8,0,0,1,11.32,11.32l-32,32a8,8,0,0,1-11.32,0Z"/></symbol><symbol id="b-check" viewBox="0 0 256 256"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></symbol><symbol id="b-plus" viewBox="0 0 256 256"><path d="M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z"/></symbol><symbol id="b-minus" viewBox="0 0 256 256"><path d="M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128Z"/></symbol><symbol id="b-caret-left" viewBox="0 0 256 256"><path d="M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z"/></symbol><symbol id="b-caret-right" viewBox="0 0 256 256"><path d="M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z"/></symbol><symbol id="b-x" viewBox="0 0 256 256"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></symbol></svg>
+<header class="wrap top" id="top"><div><h1 id="title">Home Grocery Planner</h1><p class="sub" id="subtitle"></p></div>
+  <div class="hdr-r"><button class="chip" id="langBtn" aria-label="Language"></button><button class="avatar" id="avatar" hidden></button></div></header>
+<main class="wrap" id="view"><p class="hint">Loading…</p></main>
+<nav role="tablist" id="nav" hidden>
+  <button role="tab" id="tab-home" data-v="home"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg><span></span></button>
+  <button role="tab" id="tab-pantry" data-v="pantry"><svg class="ic" aria-hidden="true"><use href="#i-jar"/></svg><span></span></button>
+  <button role="tab" id="tab-update" data-v="update"><svg class="ic" aria-hidden="true"><use href="#i-list-checks"/></svg><span></span></button>
+  <button role="tab" id="tab-cart" data-v="cart"><svg class="ic" aria-hidden="true"><use href="#i-basket"/></svg><span></span></button>
+  <button role="tab" id="tab-more" data-v="more"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span></span></button>
+</nav>
+<button class="fab" id="fab" hidden></button>
+<div class="sheet" id="sheet"><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="undoBtn" hidden></button></div>
+
+<script type="module">
+// ===== 1. Paste your Firebase web-app settings here. Leave as null for demo mode (this phone only). =====
+const FIREBASE_CONFIG = null;
+const FIREBASE_VERSION = "13.2.0";
+
+const LANGS={en:"English",hi:"हिंदी",mr:"मराठी",gu:"ગુજરાતી"};
+const T={
+en:{title:"Home Grocery Planner",tagline:"One shared grocery list for the whole home.",
+iOwner:"Set up my home",iOwnerSub:"Create an account. You'll get a code to share with family and helpers.",iJoin:"I have a family code",iJoinSub:"Join a home someone has already set up.",
+email:"Email",password:"Password (at least 6 characters)",signUp:"Create account",logIn:"Log in",toLogin:"Already have an account? Log in",toSignup:"New here? Create an account",
+forgot:"Forgot password?",resetSent:"We've emailed you a link to reset your password.",back:"Back",
+setupH:"Set up your home",homeName:"Home name",homePh:"Sharma home",yourName:"Your name",namePh:"Priya",nameHint:"Everyone in the home will see this name next to your changes.",create:"Create home",
+joinH:"Join a home",code:"Family code",join:"Join",badCode:"That code didn't work. Ask the owner for the latest code.",
+emailUsed:"An account with this email already exists. Log in instead.",badLogin:"Email or password is wrong.",weakPw:"Password needs at least 6 characters.",netErr:"Couldn't connect. Check the internet and try again.",needFields:"Please fill in every box.",
+kitchen:"Kitchen",toilet:"Toiletries",order:"To order",activity:"Activity",set:"Settings",kitchenH:"Kitchen groceries",toiletH:"Toiletries & cleaning",
+s1:"Low",s2:"Finished",search:"Search items",all:"All",need:"Monthly need",atHome:"At home",by:"Updated by",
+firstRun:"Start by entering how much of each item you have at home right now.",
+orderAll:"Until next order",orderLow:"Only running low",orderHint:"Enough to last until your next order.",
+add:"+ Add item",emptyO:"Nothing to order",emptyO2:"Everything at home is enough.",emptyS:"No items match.",
+wa:"Send on WhatsApp",copy:"Copy list",arrived:"Groceries arrived",arrivedQ:"Add these amounts to what's at home?",
+yes:"Yes",no:"Cancel",save:"Save",del:"Delete item",delQ:"Delete this item?",name:"Item name",cat:"Category",unit:"Unit",edit:"Edit item",newItem:"New item",
+copied:"Copied",saved:"Saved",lang:"Language",items:"items",done:"Done",listHead:"Grocery list",
+logAdd:"added",logDel:"removed",logEdit:"edited",logArr:"groceries arrived",noActivity:"No changes yet.",everyone:"Everyone",
+membersH:"People in this home",ownerTag:"Owner",you:"you",remove:"Remove",removeQ:"Remove {name} from this home? They will need a new code to join again.",
+codeH:"Family code",codeHelp:"Anyone with this code can join your home. Change it if it reached the wrong person.",changeCode:"Change code",changeQ:"Make a new code? The old one stops working for new joiners. People already in the home stay in.",sendCode:"Send on WhatsApp",
+inviteMsg:"Join our home grocery list: {url}\nFamily code: {code}",rename:"Change name",
+logout:"Log out",logoutQ:"Log out on this phone?",
+demo:"Demo mode: everything stays on this phone. To try sharing, log out and join with the family code under another name.",
+signedAs:"Signed in as {name}",learning:"Learning ({d} days so far)",usesPer:"Uses ~{x} a month",lasts:"lasts ~{d} days",lastsToday:"may run out today",useThis:"Set monthly need to {x}",smart:"Smart",smartWhy:"Based on what your home used in the last {d} days",learnBanner:"Learning your home's usage: {r} of {n} items ready. Keep updating the count whenever something gets used. Suggestions get good after 2–3 weeks.",cycleH:"How often do you order?",every:"Every {d} days",usageH:"Usage",used:"Used",bought:"Bought",noUsage:"Not enough history yet.",removedH:"You're no longer in this home",removedP:"The owner removed you, or the home was deleted. Ask for a new code to join again.",ok:"OK",loading:"Loading…"},
+hi:{title:"घर का राशन",tagline:"पूरे घर के लिए एक साझा राशन लिस्ट।",
+iOwner:"अपना घर सेट करें",iOwnerSub:"अकाउंट बनाएँ। परिवार और घर में काम करने वालों के लिए आपको एक कोड मिलेगा।",iJoin:"मेरे पास फ़ैमिली कोड है",iJoinSub:"किसी और के बनाए घर से जुड़ें।",
+email:"ईमेल",password:"पासवर्ड (कम से कम 6 अक्षर)",signUp:"अकाउंट बनाएँ",logIn:"लॉग इन करें",toLogin:"पहले से अकाउंट है? लॉग इन करें",toSignup:"नए हैं? अकाउंट बनाएँ",
+forgot:"पासवर्ड भूल गए?",resetSent:"पासवर्ड बदलने का लिंक आपके ईमेल पर भेज दिया है।",back:"वापस",
+setupH:"अपना घर सेट करें",homeName:"घर का नाम",homePh:"शर्मा परिवार",yourName:"आपका नाम",namePh:"प्रिया",nameHint:"आपके हर बदलाव के साथ घर के सभी लोगों को यह नाम दिखेगा।",create:"घर बनाएँ",
+joinH:"घर से जुड़ें",code:"फ़ैमिली कोड",join:"जुड़ें",badCode:"यह कोड काम नहीं किया। घर के मालिक से नया कोड लें।",
+emailUsed:"इस ईमेल से अकाउंट पहले से है। लॉग इन करें।",badLogin:"ईमेल या पासवर्ड गलत है।",weakPw:"पासवर्ड कम से कम 6 अक्षर का होना चाहिए।",netErr:"कनेक्ट नहीं हो पाया। इंटरनेट देखकर फिर कोशिश करें।",needFields:"कृपया सभी जानकारी भरें।",
+kitchen:"रसोई",toilet:"साबुन-सफ़ाई",order:"मंगाना है",activity:"बदलाव",set:"सेटिंग",kitchenH:"रसोई का सामान",toiletH:"साबुन और सफ़ाई का सामान",
+s1:"कम है",s2:"ख़त्म",search:"सामान खोजें",all:"सभी",need:"महीने की ज़रूरत",atHome:"घर में",by:"बदलाव:",
+firstRun:"शुरू करने के लिए, हर सामान घर में अभी कितना है वह भरें।",
+orderAll:"अगले ऑर्डर तक",orderLow:"सिर्फ़ जो कम है",orderHint:"अगले ऑर्डर तक चलने लायक।",
+add:"+ सामान जोड़ें",emptyO:"कुछ मंगाना नहीं है",emptyO2:"घर में सब कुछ पूरा है।",emptyS:"कोई सामान नहीं मिला।",
+wa:"WhatsApp पर भेजें",copy:"लिस्ट कॉपी करें",arrived:"सामान आ गया",arrivedQ:"ये मात्राएँ घर के सामान में जोड़ दें?",
+yes:"हाँ",no:"रद्द करें",save:"सेव करें",del:"सामान हटाएँ",delQ:"यह सामान हटाएँ?",name:"सामान का नाम",cat:"श्रेणी",unit:"इकाई",edit:"सामान बदलें",newItem:"नया सामान",
+copied:"कॉपी हो गया",saved:"सेव हो गया",lang:"भाषा",items:"सामान",done:"हो गया",listHead:"राशन की लिस्ट",
+logAdd:"जोड़ा",logDel:"हटाया",logEdit:"बदला",logArr:"सामान आ गया",noActivity:"अभी तक कोई बदलाव नहीं।",everyone:"सभी",
+membersH:"इस घर के लोग",ownerTag:"मालिक",you:"आप",remove:"हटाएँ",removeQ:"{name} को इस घर से हटाएँ? दोबारा जुड़ने के लिए उन्हें नया कोड चाहिए होगा।",
+codeH:"फ़ैमिली कोड",codeHelp:"जिसके पास यह कोड है वह आपके घर से जुड़ सकता है। गलत व्यक्ति तक पहुँच जाए तो कोड बदलें।",changeCode:"कोड बदलें",changeQ:"नया कोड बनाएँ? पुराना कोड नए लोगों के लिए काम नहीं करेगा। जो पहले से जुड़े हैं, वे जुड़े रहेंगे।",sendCode:"WhatsApp पर भेजें",
+inviteMsg:"हमारी घर की राशन लिस्ट से जुड़ें: {url}\nफ़ैमिली कोड: {code}",rename:"नाम बदलें",
+logout:"लॉग आउट",logoutQ:"इस फ़ोन से लॉग आउट करें?",
+demo:"डेमो मोड: सब कुछ सिर्फ़ इसी फ़ोन में है। साझा करना आज़माने के लिए लॉग आउट करें और फ़ैमिली कोड से किसी और नाम से जुड़ें।",
+signedAs:"{name} के नाम से",learning:"सीख रहा है (अब तक {d} दिन)",usesPer:"महीने में ~{x} लगता है",lasts:"~{d} दिन चलेगा",lastsToday:"आज ख़त्म हो सकता है",useThis:"महीने की ज़रूरत {x} करें",smart:"स्मार्ट",smartWhy:"पिछले {d} दिनों में घर में जितना लगा, उसके आधार पर",learnBanner:"घर की खपत सीख रहा है: {n} में से {r} सामान तैयार। जब भी सामान इस्तेमाल हो, गिनती अपडेट करते रहें। 2–3 हफ़्ते में सुझाव सही होने लगेंगे।",cycleH:"आप कितने दिन में ऑर्डर करते हैं?",every:"हर {d} दिन",usageH:"खपत",used:"लगा",bought:"ख़रीदा",noUsage:"अभी पूरी जानकारी नहीं है।",removedH:"अब आप इस घर में नहीं हैं",removedP:"मालिक ने आपको हटा दिया है या घर मिटा दिया गया है। दोबारा जुड़ने के लिए नया कोड लें।",ok:"ठीक है",loading:"लोड हो रहा है…"},
+mr:{title:"घरचा किराणा",tagline:"संपूर्ण घरासाठी एकच शेअर केलेली किराणा यादी.",
+iOwner:"आपले घर सेट करा",iOwnerSub:"अकाउंट तयार करा. कुटुंब आणि घरकाम करणाऱ्यांसाठी तुम्हाला एक कोड मिळेल.",iJoin:"माझ्याकडे फॅमिली कोड आहे",iJoinSub:"दुसऱ्या कोणी तयार केलेल्या घरात सामील व्हा.",
+email:"ईमेल",password:"पासवर्ड (किमान 6 अक्षरे)",signUp:"अकाउंट तयार करा",logIn:"लॉग इन करा",toLogin:"आधीच अकाउंट आहे? लॉग इन करा",toSignup:"नवीन आहात? अकाउंट तयार करा",
+forgot:"पासवर्ड विसरलात?",resetSent:"पासवर्ड बदलण्याची लिंक तुमच्या ईमेलवर पाठवली आहे.",back:"मागे",
+setupH:"आपले घर सेट करा",homeName:"घराचे नाव",homePh:"पाटील कुटुंब",yourName:"तुमचे नाव",namePh:"प्रिया",nameHint:"तुमच्या प्रत्येक बदलासोबत घरातील सर्वांना हे नाव दिसेल.",create:"घर तयार करा",
+joinH:"घरात सामील व्हा",code:"फॅमिली कोड",join:"सामील व्हा",badCode:"हा कोड चालला नाही. मालकाकडून नवीन कोड घ्या.",
+emailUsed:"या ईमेलने आधीच अकाउंट आहे. लॉग इन करा.",badLogin:"ईमेल किंवा पासवर्ड चुकीचा आहे.",weakPw:"पासवर्ड किमान 6 अक्षरांचा हवा.",netErr:"कनेक्ट होऊ शकले नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा.",needFields:"कृपया सर्व माहिती भरा.",
+kitchen:"स्वयंपाकघर",toilet:"साबण-स्वच्छता",order:"मागवायचे",activity:"बदल",set:"सेटिंग्ज",kitchenH:"स्वयंपाकघरातील सामान",toiletH:"साबण व स्वच्छतेचे सामान",
+s1:"कमी आहे",s2:"संपले",search:"वस्तू शोधा",all:"सर्व",need:"महिन्याची गरज",atHome:"घरी",by:"बदल:",
+firstRun:"सुरुवातीला, प्रत्येक वस्तू घरी आत्ता किती आहे ते भरा.",
+orderAll:"पुढच्या ऑर्डरपर्यंत",orderLow:"फक्त जे कमी आहे",orderHint:"पुढच्या ऑर्डरपर्यंत पुरेल इतके.",
+add:"+ वस्तू जोडा",emptyO:"काहीही मागवायचे नाही",emptyO2:"घरी सर्व काही पुरेसे आहे.",emptyS:"एकही वस्तू सापडली नाही.",
+wa:"WhatsApp वर पाठवा",copy:"यादी कॉपी करा",arrived:"सामान आले",arrivedQ:"ही मात्रा घरातील सामानात जोडायची?",
+yes:"हो",no:"रद्द करा",save:"सेव्ह करा",del:"वस्तू काढा",delQ:"ही वस्तू काढायची?",name:"वस्तूचे नाव",cat:"प्रकार",unit:"एकक",edit:"वस्तू बदला",newItem:"नवीन वस्तू",
+copied:"कॉपी झाले",saved:"सेव्ह झाले",lang:"भाषा",items:"वस्तू",done:"झाले",listHead:"किराणा यादी",
+logAdd:"जोडले",logDel:"काढले",logEdit:"बदलले",logArr:"सामान आले",noActivity:"अजून कोणताही बदल नाही.",everyone:"सर्व",
+membersH:"या घरातील लोक",ownerTag:"मालक",you:"तुम्ही",remove:"काढा",removeQ:"{name} यांना या घरातून काढायचे? पुन्हा सामील होण्यासाठी त्यांना नवीन कोड लागेल.",
+codeH:"फॅमिली कोड",codeHelp:"ज्याच्याकडे हा कोड आहे तो तुमच्या घरात सामील होऊ शकतो. चुकीच्या व्यक्तीकडे गेल्यास कोड बदला.",changeCode:"कोड बदला",changeQ:"नवीन कोड तयार करायचा? जुना कोड नवीन लोकांसाठी चालणार नाही. आधीच सामील असलेले तसेच राहतील.",sendCode:"WhatsApp वर पाठवा",
+inviteMsg:"आमच्या घरच्या किराणा यादीत सामील व्हा: {url}\nफॅमिली कोड: {code}",rename:"नाव बदला",
+logout:"लॉग आउट",logoutQ:"या फोनवरून लॉग आउट करायचे?",
+demo:"डेमो मोड: सर्व काही फक्त याच फोनमध्ये आहे. शेअरिंग तपासण्यासाठी लॉग आउट करा आणि फॅमिली कोडने दुसऱ्या नावाने सामील व्हा.",
+signedAs:"{name} म्हणून",learning:"शिकत आहे (आतापर्यंत {d} दिवस)",usesPer:"महिन्याला ~{x} लागते",lasts:"~{d} दिवस पुरेल",lastsToday:"आज संपू शकते",useThis:"महिन्याची गरज {x} ठेवा",smart:"स्मार्ट",smartWhy:"गेल्या {d} दिवसांत घरात जितके लागले त्यानुसार",learnBanner:"घरातील वापर शिकत आहे: {n} पैकी {r} वस्तू तयार. वस्तू वापरल्यावर संख्या अपडेट करत राहा. 2–3 आठवड्यांत सूचना अचूक होऊ लागतील.",cycleH:"तुम्ही किती दिवसांनी ऑर्डर करता?",every:"दर {d} दिवसांनी",usageH:"वापर",used:"वापरले",bought:"आणले",noUsage:"अजून पुरेशी माहिती नाही.",removedH:"तुम्ही आता या घरात नाही",removedP:"मालकाने तुम्हाला काढले आहे किंवा घर हटवले आहे. पुन्हा सामील होण्यासाठी नवीन कोड घ्या.",ok:"ठीक आहे",loading:"लोड होत आहे…"},
+gu:{title:"ઘરનું કરિયાણું",tagline:"આખા ઘર માટે એક જ શેર કરેલી કરિયાણાની યાદી.",
+iOwner:"તમારું ઘર સેટ કરો",iOwnerSub:"એકાઉન્ટ બનાવો. પરિવાર અને ઘરકામ કરનારાઓ માટે તમને એક કોડ મળશે.",iJoin:"મારી પાસે ફેમિલી કોડ છે",iJoinSub:"બીજા કોઈએ બનાવેલા ઘરમાં જોડાઓ.",
+email:"ઈમેલ",password:"પાસવર્ડ (ઓછામાં ઓછા 6 અક્ષર)",signUp:"એકાઉન્ટ બનાવો",logIn:"લૉગ ઇન કરો",toLogin:"પહેલેથી એકાઉન્ટ છે? લૉગ ઇન કરો",toSignup:"નવા છો? એકાઉન્ટ બનાવો",
+forgot:"પાસવર્ડ ભૂલી ગયા?",resetSent:"પાસવર્ડ બદલવાની લિંક તમારા ઈમેલ પર મોકલી છે.",back:"પાછા",
+setupH:"તમારું ઘર સેટ કરો",homeName:"ઘરનું નામ",homePh:"પટેલ પરિવાર",yourName:"તમારું નામ",namePh:"પ્રિયા",nameHint:"તમારા દરેક ફેરફાર સાથે ઘરના બધાને આ નામ દેખાશે.",create:"ઘર બનાવો",
+joinH:"ઘરમાં જોડાઓ",code:"ફેમિલી કોડ",join:"જોડાઓ",badCode:"આ કોડ ચાલ્યો નહીં. માલિક પાસેથી નવો કોડ લો.",
+emailUsed:"આ ઈમેલથી પહેલેથી એકાઉન્ટ છે. લૉગ ઇન કરો.",badLogin:"ઈમેલ અથવા પાસવર્ડ ખોટો છે.",weakPw:"પાસવર્ડ ઓછામાં ઓછા 6 અક્ષરનો હોવો જોઈએ.",netErr:"કનેક્ટ થઈ શક્યું નહીં. ઇન્ટરનેટ તપાસીને ફરી પ્રયત્ન કરો.",needFields:"કૃપા કરીને બધી વિગતો ભરો.",
+kitchen:"રસોડું",toilet:"સાબુ-સફાઈ",order:"મંગાવવાનું",activity:"ફેરફારો",set:"સેટિંગ્સ",kitchenH:"રસોડાનો સામાન",toiletH:"સાબુ અને સફાઈનો સામાન",
+s1:"ઓછું છે",s2:"ખલાસ",search:"વસ્તુ શોધો",all:"બધું",need:"મહિનાની જરૂર",atHome:"ઘરમાં",by:"ફેરફાર:",
+firstRun:"શરૂઆતમાં, દરેક વસ્તુ ઘરમાં અત્યારે કેટલી છે તે ભરો.",
+orderAll:"આગલા ઓર્ડર સુધી",orderLow:"ફક્ત જે ઓછું છે",orderHint:"આગલા ઓર્ડર સુધી ચાલે તેટલું.",
+add:"+ વસ્તુ ઉમેરો",emptyO:"કંઈ મંગાવવાનું નથી",emptyO2:"ઘરમાં બધું પૂરતું છે.",emptyS:"કોઈ વસ્તુ મળી નહીં.",
+wa:"WhatsApp પર મોકલો",copy:"યાદી કૉપિ કરો",arrived:"સામાન આવી ગયો",arrivedQ:"આ જથ્થો ઘરના સામાનમાં ઉમેરવો?",
+yes:"હા",no:"રદ કરો",save:"સેવ કરો",del:"વસ્તુ કાઢો",delQ:"આ વસ્તુ કાઢવી?",name:"વસ્તુનું નામ",cat:"પ્રકાર",unit:"એકમ",edit:"વસ્તુ બદલો",newItem:"નવી વસ્તુ",
+copied:"કૉપિ થઈ ગયું",saved:"સેવ થઈ ગયું",lang:"ભાષા",items:"વસ્તુઓ",done:"થઈ ગયું",listHead:"કરિયાણાની યાદી",
+logAdd:"ઉમેર્યું",logDel:"કાઢ્યું",logEdit:"બદલ્યું",logArr:"સામાન આવ્યો",noActivity:"હજી કોઈ ફેરફાર નથી.",everyone:"બધા",
+membersH:"આ ઘરના લોકો",ownerTag:"માલિક",you:"તમે",remove:"કાઢો",removeQ:"{name} ને આ ઘરમાંથી કાઢવા? ફરી જોડાવા માટે તેમને નવો કોડ જોઈશે.",
+codeH:"ફેમિલી કોડ",codeHelp:"જેની પાસે આ કોડ છે તે તમારા ઘરમાં જોડાઈ શકે છે. ખોટી વ્યક્તિ પાસે પહોંચે તો કોડ બદલો.",changeCode:"કોડ બદલો",changeQ:"નવો કોડ બનાવવો? જૂનો કોડ નવા લોકો માટે નહીં ચાલે. જે પહેલેથી જોડાયેલા છે તે જોડાયેલા રહેશે.",sendCode:"WhatsApp પર મોકલો",
+inviteMsg:"અમારા ઘરની કરિયાણાની યાદીમાં જોડાઓ: {url}\nફેમિલી કોડ: {code}",rename:"નામ બદલો",
+logout:"લૉગ આઉટ",logoutQ:"આ ફોનમાંથી લૉગ આઉટ કરવું?",
+demo:"ડેમો મોડ: બધું ફક્ત આ જ ફોનમાં છે. શેરિંગ અજમાવવા માટે લૉગ આઉટ કરો અને ફેમિલી કોડથી બીજા નામે જોડાઓ.",
+signedAs:"{name} તરીકે",learning:"શીખી રહ્યું છે (અત્યાર સુધી {d} દિવસ)",usesPer:"મહિને ~{x} વપરાય છે",lasts:"~{d} દિવસ ચાલશે",lastsToday:"આજે ખલાસ થઈ શકે",useThis:"મહિનાની જરૂર {x} કરો",smart:"સ્માર્ટ",smartWhy:"છેલ્લા {d} દિવસમાં ઘરમાં જેટલું વપરાયું તેના આધારે",learnBanner:"ઘરનો વપરાશ શીખી રહ્યું છે: {n} માંથી {r} વસ્તુઓ તૈયાર. વસ્તુ વપરાય ત્યારે ગણતરી અપડેટ કરતા રહો. 2–3 અઠવાડિયામાં સૂચનો સચોટ થવા લાગશે.",cycleH:"તમે કેટલા દિવસે ઓર્ડર કરો છો?",every:"દર {d} દિવસે",usageH:"વપરાશ",used:"વપરાયું",bought:"ખરીદ્યું",noUsage:"હજી પૂરતી માહિતી નથી.",removedH:"તમે હવે આ ઘરમાં નથી",removedP:"માલિકે તમને કાઢ્યા છે અથવા ઘર કાઢી નાખ્યું છે. ફરી જોડાવા માટે નવો કોડ લો.",ok:"બરાબર",loading:"લોડ થઈ રહ્યું છે…"}};
+
+const T2={
+en:{home:"Home",pantry:"Pantry",update:"Update",cart:"Cart",more:"More",
+pantrySub:"Everything at home right now",updateSub:"Opened or finished something? Mark it here",cartSub:"What to order next",
+hello:"Hello, {name}",itemsN:"items",openN:"open",toOrder:"to order",runOut:"{n} items running out soon",
+unopened:"unopened",openOne:"Opened one",usedUp:"Finished one",boughtOne:"Bought one",
+lastBought:"Last bought {d}",inCart:"In cart",addCart:"Add to cart",autoAdded:"Last {item} opened. Added to cart.",undo:"Undo",undone:"Undone",
+suggested:"Running out before your next order",emptyCart:"Cart is empty",emptyCart2:"When the last packet of anything is opened, it's added here on its own.",
+gotIt:"Arrived",allArrived:"Everything arrived",allArrivedQ:"Mark everything in the cart as arrived? It will be added to the pantry.",
+packType:"Comes in",packSize:"Size of one",needPacks:"How many in a month",countH:"Correct the count",
+countMode:"Count my pantry",countDone:"Done counting",countHint:"Set how many unopened and open of each item you have right now. Counting isn't recorded as usage.",
+firstRun:"First time here? Count what's in your pantry once, then just mark changes as they happen.",
+lasts:"lasts ~{d} days",lastsToday:"may run out today",usesPer:"Uses ~{x} a month",useThis:"Set to {x} a month",
+k_open:"opened one",k_finish:"finished one",k_buy:"bought one",k_arrived:"arrived",k_count:"count corrected",k_cartAdd:"added to cart",k_cartAuto:"added to cart automatically",k_cartDel:"removed from cart",k_undo:"undid a change",
+activityH:"Activity",settingsH:"Settings",openedLbl:"open",notCounted:"not counted yet",opened:"Opened"},
+hi:{home:"होम",pantry:"घर का सामान",update:"अपडेट करें",cart:"मंगाने की लिस्ट",more:"और",
+pantrySub:"अभी घर में क्या-क्या है",updateSub:"कुछ खोला या ख़त्म हुआ? यहाँ दर्ज करें",cartSub:"आगे क्या मंगाना है",
+hello:"नमस्ते, {name}",itemsN:"सामान",openN:"खुले",toOrder:"मंगाने हैं",runOut:"{n} सामान जल्द ख़त्म होंगे",
+unopened:"बिना खुले",openOne:"एक खोला",usedUp:"एक ख़त्म हुआ",boughtOne:"एक ख़रीदा",
+lastBought:"आख़िरी ख़रीद {d}",inCart:"लिस्ट में",addCart:"लिस्ट में जोड़ें",autoAdded:"{item} का आख़िरी खुला। लिस्ट में जोड़ दिया।",undo:"वापस लें",undone:"वापस ले लिया",
+suggested:"अगले ऑर्डर से पहले ख़त्म हो जाएगा",emptyCart:"लिस्ट खाली है",emptyCart2:"जब किसी सामान का आख़िरी पैकेट खुलेगा, वह अपने-आप यहाँ जुड़ जाएगा।",
+gotIt:"आ गया",allArrived:"सब आ गया",allArrivedQ:"लिस्ट का सारा सामान आ गया? यह घर के सामान में जुड़ जाएगा।",
+packType:"किसमें आता है",packSize:"एक का माप",needPacks:"महीने में कितने",countH:"गिनती ठीक करें",
+countMode:"सामान गिनें",countDone:"गिनती पूरी",countHint:"हर सामान के अभी कितने बिना खुले और कितने खुले हैं, वह भरें। गिनती को खपत नहीं माना जाता।",
+firstRun:"पहली बार? एक बार घर का सामान गिन लें, फिर जैसे-जैसे बदले, बस दर्ज करते जाएँ।",
+lasts:"~{d} दिन चलेगा",lastsToday:"आज ख़त्म हो सकता है",usesPer:"महीने में ~{x} लगता है",useThis:"महीने में {x} करें",
+k_open:"एक खोला",k_finish:"एक ख़त्म किया",k_buy:"एक ख़रीदा",k_arrived:"आ गया",k_count:"गिनती ठीक की",k_cartAdd:"लिस्ट में जोड़ा",k_cartAuto:"अपने-आप लिस्ट में जुड़ा",k_cartDel:"लिस्ट से हटाया",k_undo:"बदलाव वापस लिया",
+activityH:"बदलाव",settingsH:"सेटिंग",openedLbl:"खुला",notCounted:"अभी गिना नहीं",opened:"खोला"},
+mr:{home:"होम",pantry:"घरातील सामान",update:"नोंद करा",cart:"मागवायची यादी",more:"अधिक",
+pantrySub:"आत्ता घरी काय काय आहे",updateSub:"काही उघडले किंवा संपले? इथे नोंद करा",cartSub:"पुढे काय मागवायचे",
+hello:"नमस्कार, {name}",itemsN:"वस्तू",openN:"उघडलेल्या",toOrder:"मागवायच्या",runOut:"{n} वस्तू लवकरच संपतील",
+unopened:"न उघडलेले",openOne:"एक उघडले",usedUp:"एक संपले",boughtOne:"एक आणले",
+lastBought:"शेवटची खरेदी {d}",inCart:"यादीत",addCart:"यादीत जोडा",autoAdded:"{item} चे शेवटचे उघडले. यादीत जोडले.",undo:"पूर्ववत करा",undone:"पूर्ववत केले",
+suggested:"पुढच्या ऑर्डरआधी संपेल",emptyCart:"यादी रिकामी आहे",emptyCart2:"एखाद्या वस्तूचे शेवटचे पाकीट उघडले की ती आपोआप इथे जोडली जाईल.",
+gotIt:"आले",allArrived:"सर्व आले",allArrivedQ:"यादीतील सर्व सामान आले? ते घरातील सामानात जोडले जाईल.",
+packType:"कशात येते",packSize:"एकाचे माप",needPacks:"महिन्याला किती",countH:"संख्या दुरुस्त करा",
+countMode:"सामान मोजा",countDone:"मोजणी पूर्ण",countHint:"प्रत्येक वस्तूचे आत्ता किती न उघडलेले आणि किती उघडलेले आहेत ते भरा. मोजणीला वापर मानले जात नाही.",
+firstRun:"पहिल्यांदा? एकदा घरातील सामान मोजा, मग जसे बदलेल तशी नोंद करत राहा.",
+lasts:"~{d} दिवस पुरेल",lastsToday:"आज संपू शकते",usesPer:"महिन्याला ~{x} लागते",useThis:"महिन्याला {x} ठेवा",
+k_open:"एक उघडले",k_finish:"एक संपवले",k_buy:"एक आणले",k_arrived:"आले",k_count:"संख्या दुरुस्त केली",k_cartAdd:"यादीत जोडले",k_cartAuto:"आपोआप यादीत जोडले",k_cartDel:"यादीतून काढले",k_undo:"बदल पूर्ववत केला",
+activityH:"बदल",settingsH:"सेटिंग्ज",openedLbl:"उघडलेले",notCounted:"अजून मोजले नाही",opened:"उघडले"},
+gu:{home:"હોમ",pantry:"ઘરનો સામાન",update:"નોંધ કરો",cart:"મંગાવવાની યાદી",more:"વધુ",
+pantrySub:"અત્યારે ઘરમાં શું શું છે",updateSub:"કંઈ ખોલ્યું કે ખલાસ થયું? અહીં નોંધો",cartSub:"હવે શું મંગાવવાનું છે",
+hello:"નમસ્તે, {name}",itemsN:"વસ્તુઓ",openN:"ખુલ્લી",toOrder:"મંગાવવાની",runOut:"{n} વસ્તુઓ જલ્દી ખલાસ થશે",
+unopened:"ન ખોલેલા",openOne:"એક ખોલ્યું",usedUp:"એક ખલાસ થયું",boughtOne:"એક ખરીદ્યું",
+lastBought:"છેલ્લી ખરીદી {d}",inCart:"યાદીમાં",addCart:"યાદીમાં ઉમેરો",autoAdded:"{item} નું છેલ્લું ખૂલ્યું. યાદીમાં ઉમેર્યું.",undo:"પાછું લો",undone:"પાછું લીધું",
+suggested:"આગલા ઓર્ડર પહેલાં ખલાસ થશે",emptyCart:"યાદી ખાલી છે",emptyCart2:"કોઈ વસ્તુનું છેલ્લું પેકેટ ખૂલે ત્યારે તે આપમેળે અહીં ઉમેરાશે.",
+gotIt:"આવ્યું",allArrived:"બધું આવી ગયું",allArrivedQ:"યાદીનો બધો સામાન આવી ગયો? તે ઘરના સામાનમાં ઉમેરાશે.",
+packType:"શેમાં આવે છે",packSize:"એકનું માપ",needPacks:"મહિને કેટલા",countH:"ગણતરી સુધારો",
+countMode:"સામાન ગણો",countDone:"ગણતરી પૂરી",countHint:"દરેક વસ્તુના અત્યારે કેટલા ન ખોલેલા અને કેટલા ખુલ્લા છે તે ભરો. ગણતરીને વપરાશ ગણવામાં આવતો નથી.",
+firstRun:"પહેલી વાર? એક વાર ઘરનો સામાન ગણી લો, પછી જેમ બદલાય તેમ નોંધતા રહો.",
+lasts:"~{d} દિવસ ચાલશે",lastsToday:"આજે ખલાસ થઈ શકે",usesPer:"મહિને ~{x} વપરાય છે",useThis:"મહિને {x} કરો",
+k_open:"એક ખોલ્યું",k_finish:"એક ખલાસ કર્યું",k_buy:"એક ખરીદ્યું",k_arrived:"આવ્યું",k_count:"ગણતરી સુધારી",k_cartAdd:"યાદીમાં ઉમેર્યું",k_cartAuto:"આપમેળે યાદીમાં ઉમેરાયું",k_cartDel:"યાદીમાંથી કાઢ્યું",k_undo:"ફેરફાર પાછો લીધો",
+activityH:"ફેરફારો",settingsH:"સેટિંગ્સ",openedLbl:"ખુલ્લું",notCounted:"હજી ગણ્યું નથી",opened:"ખોલ્યું"}};
+for(const l in T2)Object.assign(T[l],T2[l]);
+const T3={
+en:{greetM:"Morning, {name}",greetA:"Afternoon, {name}",greetE:"Evening, {name}",today:"Today",seeAll:"See all",setReminderH:"Set the reminder",setReminderP:"Never miss the monthly order. Set a reminder to stay on track.",setNow:"Set now",remindersH:"Reminders",newReminder:"New reminder",remTitle:"What to remember",remDate:"Date",remTime:"Time",repeat:"Repeat",r_none:"Once",r_daily:"Every day",r_weekly:"Every week",r_monthly:"Every month",r_cycle:"Every order ({d} days)",addGcal:"Add to Google Calendar",addIcs:"Add to phone calendar",phoneAlert:"Add it to your phone's calendar to get an alert at this time.",markDone:"Mark done",doneBy:"Done by {name}",runsOutOn:"may run out today",changesBy:"{n} changes",dayEmpty:"Nothing planned for this day.",calendar:"Calendar",p_order:"Place grocery order",p_count:"Count the pantry",p_bill:"Pay the kirana bill",k_remDone:"marked done",k_remAdd:"added a reminder"},
+hi:{greetM:"सुप्रभात, {name}",greetA:"नमस्ते, {name}",greetE:"शुभ संध्या, {name}",today:"आज",seeAll:"सब देखें",setReminderH:"रिमाइंडर लगाएँ",setReminderP:"महीने का ऑर्डर कभी न भूलें। समय पर याद दिलाने के लिए रिमाइंडर लगाएँ।",setNow:"अभी लगाएँ",remindersH:"रिमाइंडर",newReminder:"नया रिमाइंडर",remTitle:"क्या याद दिलाना है",remDate:"तारीख़",remTime:"समय",repeat:"दोहराएँ",r_none:"एक बार",r_daily:"रोज़",r_weekly:"हर हफ़्ते",r_monthly:"हर महीने",r_cycle:"हर ऑर्डर पर ({d} दिन)",addGcal:"Google Calendar में जोड़ें",addIcs:"फ़ोन के कैलेंडर में जोड़ें",phoneAlert:"इस समय अलर्ट पाने के लिए इसे फ़ोन के कैलेंडर में जोड़ें।",markDone:"हो गया",doneBy:"{name} ने किया",runsOutOn:"आज ख़त्म हो सकता है",changesBy:"{n} बदलाव",dayEmpty:"इस दिन के लिए कुछ नहीं है।",calendar:"कैलेंडर",p_order:"राशन का ऑर्डर देना",p_count:"घर का सामान गिनना",p_bill:"किराने का बिल भरना",k_remDone:"पूरा किया",k_remAdd:"रिमाइंडर जोड़ा"},
+mr:{greetM:"सुप्रभात, {name}",greetA:"नमस्कार, {name}",greetE:"शुभ संध्याकाळ, {name}",today:"आज",seeAll:"सर्व पहा",setReminderH:"रिमाइंडर लावा",setReminderP:"महिन्याची ऑर्डर कधीही विसरू नका. वेळेवर आठवण होण्यासाठी रिमाइंडर लावा.",setNow:"आत्ता लावा",remindersH:"रिमाइंडर",newReminder:"नवीन रिमाइंडर",remTitle:"कशाची आठवण हवी",remDate:"तारीख",remTime:"वेळ",repeat:"पुन्हा",r_none:"एकदाच",r_daily:"रोज",r_weekly:"दर आठवड्याला",r_monthly:"दर महिन्याला",r_cycle:"प्रत्येक ऑर्डरला ({d} दिवस)",addGcal:"Google Calendar मध्ये जोडा",addIcs:"फोनच्या कॅलेंडरमध्ये जोडा",phoneAlert:"या वेळी अलर्ट मिळण्यासाठी हे फोनच्या कॅलेंडरमध्ये जोडा.",markDone:"झाले",doneBy:"{name} यांनी केले",runsOutOn:"आज संपू शकते",changesBy:"{n} बदल",dayEmpty:"या दिवसासाठी काहीही नाही.",calendar:"कॅलेंडर",p_order:"किराणा ऑर्डर देणे",p_count:"घरातील सामान मोजणे",p_bill:"किराण्याचे बिल भरणे",k_remDone:"पूर्ण केले",k_remAdd:"रिमाइंडर जोडला"},
+gu:{greetM:"સુપ્રભાત, {name}",greetA:"નમસ્તે, {name}",greetE:"શુભ સાંજ, {name}",today:"આજે",seeAll:"બધું જુઓ",setReminderH:"રિમાઇન્ડર મૂકો",setReminderP:"મહિનાનો ઓર્ડર ક્યારેય ન ભૂલો. સમયસર યાદ અપાવવા માટે રિમાઇન્ડર મૂકો.",setNow:"હમણાં મૂકો",remindersH:"રિમાઇન્ડર",newReminder:"નવું રિમાઇન્ડર",remTitle:"શું યાદ અપાવવું છે",remDate:"તારીખ",remTime:"સમય",repeat:"ફરીથી",r_none:"એક વાર",r_daily:"રોજ",r_weekly:"દર અઠવાડિયે",r_monthly:"દર મહિને",r_cycle:"દરેક ઓર્ડરે ({d} દિવસ)",addGcal:"Google Calendar માં ઉમેરો",addIcs:"ફોનના કેલેન્ડરમાં ઉમેરો",phoneAlert:"આ સમયે એલર્ટ મેળવવા માટે તેને ફોનના કેલેન્ડરમાં ઉમેરો.",markDone:"થઈ ગયું",doneBy:"{name} એ કર્યું",runsOutOn:"આજે ખલાસ થઈ શકે",changesBy:"{n} ફેરફારો",dayEmpty:"આ દિવસ માટે કંઈ નથી.",calendar:"કેલેન્ડર",p_order:"કરિયાણાનો ઓર્ડર આપવો",p_count:"ઘરનો સામાન ગણવો",p_bill:"કરિયાણાનું બિલ ભરવું",k_remDone:"પૂરું કર્યું",k_remAdd:"રિમાઇન્ડર ઉમેર્યું"}};
+for(const l in T3)Object.assign(T[l],T3[l]);
+const T4={
+en:{addPhoto:"Add photo",changePhoto:"Change photo",removePhoto:"Remove photo",photoHint:"Take a photo of the packet you buy, so everyone recognises it.",k_photo:"updated the photo"},
+hi:{addPhoto:"फ़ोटो जोड़ें",changePhoto:"फ़ोटो बदलें",removePhoto:"फ़ोटो हटाएँ",photoHint:"जो पैकेट आप ख़रीदते हैं उसकी फ़ोटो लें, ताकि सब पहचान सकें।",k_photo:"फ़ोटो बदली"},
+mr:{addPhoto:"फोटो जोडा",changePhoto:"फोटो बदला",removePhoto:"फोटो काढा",photoHint:"तुम्ही आणता त्या पाकिटाचा फोटो घ्या, म्हणजे सर्वांना ओळखता येईल.",k_photo:"फोटो बदलला"},
+gu:{addPhoto:"ફોટો ઉમેરો",changePhoto:"ફોટો બદલો",removePhoto:"ફોટો કાઢો",photoHint:"તમે જે પેકેટ ખરીદો છો તેનો ફોટો લો, જેથી બધા ઓળખી શકે.",k_photo:"ફોટો બદલ્યો"}};
+for(const l in T4)Object.assign(T[l],T4[l]);
+
+
+
+const CATS={
+grain:["Rice, flour & rava","चावल, आटा और रवा","तांदूळ, पीठ आणि रवा","ચોખા, લોટ અને રવો"],
+dal:["Dals & pulses","दालें","डाळी व कडधान्ये","દાળ અને કઠોળ"],
+spice:["Whole spices","साबुत मसाले","अख्खे मसाले","આખા મસાલા"],
+oil:["Oil, ghee & butter","तेल, घी और मक्खन","तेल, तूप आणि लोणी","તેલ, ઘી અને માખણ"],
+sauce:["Sauces & vinegar","सॉस और सिरका","सॉस व व्हिनेगर","સૉસ અને વિનેગર"],
+bev:["Sugar, tea & coffee","चीनी, चाय और कॉफ़ी","साखर, चहा आणि कॉफी","ખાંડ, ચા અને કોફી"],
+snack:["Snacks & others","नाश्ता और अन्य","नाश्ता व इतर","નાસ્તો અને અન્ય"],
+clean:["Cleaning","सफ़ाई का सामान","स्वच्छतेचे साहित्य","સફાઈનો સામાન"],
+care:["Hand wash & tissues","हैंड वॉश और टिशू","हँड वॉश व टिश्यू","હેન્ડ વૉશ અને ટિશ્યૂ"]};
+const PAGES={kitchen:["dal","grain","bev","oil","spice","sauce","snack"],toilet:["clean","care"]};
+// What one unit comes in
+const PACKS={pkt:["packet","पैकेट","पाकीट","પેકેટ"],bag:["bag","थैला","पिशवी","થેલી"],btl:["bottle","बोतल","बाटली","બોટલ"],jar:["jar","डिब्बा","डबा","ડબ્બો"],
+box:["box","डिब्बी","डबी","ડબી"],pc:["piece","नग","नग","નંગ"],tube:["tube","ट्यूब","ट्यूब","ટ્યૂબ"],roll:["roll","रोल","रोल","રોલ"]};
+const SIZEU={kg:["kg","किलो","किलो","કિલો"],g:["g","ग्राम","ग्रॅम","ગ્રામ"],L:["L","लीटर","लिटर","લિટર"],ml:["ml","मि.ली.","मि.ली.","મિ.લી."]};
+const LI={en:0,hi:1,mr:2,gu:3};
+// [category, comes in, size, size unit, how many a month, picture, English, Hindi, Marathi, Gujarati]
+const D=[
+// Dals & pulses
+["dal","pkt",1,"kg",2,"toor","Toor dal (arhar)","तूर दाल (अरहर)","तूर डाळ","તુવેર દાળ"],
+["dal","pkt",500,"g",1,"masoor","Masoor dal (split red lentils)","मसूर दाल","मसूर डाळ","મસૂર દાળ"],
+["dal","pkt",500,"g",1,"wmasoor","Whole masoor (sabut masoor)","साबुत मसूर","अख्खा मसूर","આખા મસૂર"],
+["dal","pkt",500,"g",1,"wurad","Urad dal, white (dhuli urad)","धुली उड़द दाल","उडीद डाळ (पांढरी)","અડદની દાળ (સફેદ)"],
+["dal","pkt",500,"g",1,"chilka","Moong dal chilka (split green moong)","मूंग दाल छिलका","सालीची मूग डाळ","ફોતરાવાળી મગની દાળ"],
+["dal","pkt",500,"g",1,"burad","Whole black urad (sabut urad)","साबुत काली उड़द","अख्खे उडीद","આખા અડદ"],
+["dal","pkt",500,"g",1,"wmoong","Whole moong (sabut moong)","साबुत मूंग","अख्खे मूग","આખા મગ"],
+["dal","pkt",500,"g",2,"ymoong","Yellow moong dal (dhuli moong)","धुली मूंग दाल","पिवळी मूग डाळ","પીળી મગની દાળ"],
+["dal","pkt",1,"kg",1,"chana","Chana dal","चना दाल","चणा डाळ","ચણાની દાળ"],
+["dal","pkt",500,"g",1,"kabuli","Kabuli chana (white chickpeas)","काबुली चना","काबुली चणे","કાબુલી ચણા"],
+["dal","pkt",500,"g",1,"kala","Kala chana (black chickpeas)","काला चना","काळे चणे","કાળા ચણા"],
+["dal","pkt",500,"g",1,"vatana","White vatana (dried white peas)","सफ़ेद मटर (सूखी)","पांढरे वाटाणे","સફેદ વટાણા"],
+// Rice, flour & rava
+["grain","bag",5,"kg",1,"basmati","Basmati rice","बासमती चावल","बासमती तांदूळ","બાસમતી ચોખા"],
+["grain","bag",5,"kg",1,"kolam","Surti kolam rice","सुरती कोलम चावल","सुरती कोलम तांदूळ","સુરતી કોલમ ચોખા"],
+["grain","bag",10,"kg",1,"atta","Wheat flour (atta)","गेहूँ का आटा","गव्हाचे पीठ","ઘઉંનો લોટ"],
+["grain","pkt",1,"kg",1,"maida","Maida (refined flour)","मैदा","मैदा","મેંદો"],
+["grain","box",100,"g",1,"corn","Corn flour (cornstarch)","कॉर्न फ़्लोर","कॉर्न फ्लोअर","કોર્ન ફ્લોર"],
+["grain","pkt",1,"kg",1,"besan","Besan (gram flour)","बेसन","बेसन","ચણાનો લોટ"],
+["grain","pkt",1,"kg",1,"jowar","Jowar flour","ज्वार का आटा","ज्वारीचे पीठ","જુવારનો લોટ"],
+["grain","pkt",1,"kg",1,"bajra","Bajra flour","बाजरे का आटा","बाजरीचे पीठ","બાજરીનો લોટ"],
+["grain","pkt",500,"g",2,"rava","Rava (semolina / sooji)","सूजी (रवा)","रवा","રવો"],
+["grain","pkt",500,"g",1,"dalia","Thuli rava (broken wheat / dalia)","दलिया","दलिया (थुली)","ઘઉંના ફાડા"],
+["grain","pkt",500,"g",2,"poha","Poha (flattened rice)","पोहा","पोहे","પૌંઆ"],
+// Sugar, tea & coffee
+["bev","pkt",1,"kg",3,"sugar","Sugar","चीनी","साखर","ખાંડ"],
+["bev","pkt",1,"kg",1,"jaggery","Jaggery (gur)","गुड़","गूळ","ગોળ"],
+["bev","pkt",500,"g",1,"tea","Tea (chai patti)","चाय पत्ती","चहा पावडर","ચા પત્તી"],
+["bev","jar",200,"g",1,"coffee","Coffee","कॉफ़ी","कॉफी","કોફી"],
+// Oil, ghee & butter
+["oil","btl",1,"L",4,"oil","Cooking oil","खाने का तेल","खाद्यतेल","ખાવાનું તેલ"],
+["oil","btl",1,"L",1,"olive","Olive oil","ऑलिव ऑयल","ऑलिव्ह ऑइल","ઓલિવ ઓઇલ"],
+["oil","jar",1,"L",1,"ghee","Ghee","घी","तूप","ઘી"],
+["oil","pkt",500,"g",1,"butter","Butter","मक्खन","बटर (लोणी)","માખણ"],
+// Whole spices
+["spice","pkt",100,"g",1,"pepper","Black pepper (kali mirch)","काली मिर्च","काळी मिरी","કાળા મરી"],
+["spice","pkt",100,"g",1,"jeera","Cumin seeds (jeera)","जीरा","जिरे","જીરું"],
+["spice","pkt",100,"g",1,"mustard","Mustard seeds (rai)","राई","मोहरी","રાઈ"],
+["spice","pkt",50,"g",1,"elaichi","Green cardamom (elaichi)","छोटी इलायची","वेलची","એલચી"],
+["spice","pkt",50,"g",1,"badi","Black cardamom (badi elaichi)","बड़ी इलायची","मोठी वेलची","મોટી એલચી"],
+["spice","pkt",50,"g",1,"cinnamon","Cinnamon (dalchini)","दालचीनी","दालचिनी","તજ"],
+["spice","pkt",50,"g",1,"star","Star anise (chakri phool)","चक्र फूल","चक्री फूल","ચક્રી ફૂલ (બાદિયાન)"],
+["spice","pkt",100,"g",1,"chilli","Kashmiri red chillies (whole)","कश्मीरी लाल मिर्च (साबुत)","काश्मिरी लाल मिरची (अख्खी)","કાશ્મીરી લાલ મરચાં (આખાં)"],
+// Sauces & vinegar
+["sauce","btl",1,"kg",1,"ketchup","Tomato ketchup","टोमैटो केचप","टोमॅटो केचप","ટમેટો કેચઅપ"],
+["sauce","btl",200,"ml",1,"soy","Soy sauce","सोया सॉस","सोया सॉस","સોયા સૉસ"],
+["sauce","btl",500,"ml",1,"vinegar","Vinegar","सिरका","व्हिनेगर","વિનેગર"],
+// Cleaning
+["clean","btl",750,"ml",2,"dishgel","Dishwashing gel","बर्तन धोने का जेल","भांडी धुण्याचे जेल","વાસણ ધોવાનું જેલ"],
+["clean","btl",1,"L",1,"floor","Floor cleaner","फ़र्श क्लीनर","फरशी क्लीनर","ફ્લોર ક્લીનર"],
+["clean","btl",500,"ml",2,"harpic","Toilet cleaner (Harpic)","टॉयलेट क्लीनर (हार्पिक)","टॉयलेट क्लीनर (हार्पिक)","ટોઇલેટ ક્લીનર (હાર્પિક)"],
+// Hand wash & tissues
+["care","btl",250,"ml",2,"handwash","Hand wash","हैंड वॉश","हँड वॉश","હેન્ડ વૉશ"],
+["care","box",0,"",2,"facial","Facial tissues","फ़ेशियल टिशू","फेशियल टिश्यू","ફેશિયલ ટિશ્યૂ"],
+["care","pkt",0,"",4,"pocket","Pocket tissues","पॉकेट टिशू","पॉकेट टिश्यू","પોકેટ ટિશ્યૂ"]];
+const defaultItems=()=>Object.fromEntries(D.map((d,i)=>["d"+String(i).padStart(3,"0"),{c:d[0],pk:d[1],ps:d[2],su:d[3],q:d[4],p:d[5],n:d.slice(6),have:0,open:0}]));
+
+// ===== Item pictures: drawn here, no downloads. =====
+const PIC={
+toor:["pile","split","#e8b52c"],masoor:["pile","split","#f0884a"],wmasoor:["pile","lens","#8a5a3c"],wurad:["pile","split","#efe6d0"],
+chilka:["pile","split","#7f9f35","#f1d36a"],burad:["pile","oval","#2e2724"],wmoong:["pile","oval","#6f9a2e"],ymoong:["pile","split","#f3cd45"],
+chana:["pile","bigsplit","#e0a72b"],kabuli:["pile","big","#e2c18c"],kala:["pile","big","#6b3f24"],vatana:["pile","round","#eadcae"],
+basmati:["pile","long","#fbf6ea"],kolam:["pile","short","#fbf6ea"],atta:["powder","","#e6cfa2"],maida:["powder","","#fbfaf5"],corn:["powder","","#ffffff"],
+besan:["powder","","#f1c64a"],jowar:["powder","","#eee4cd"],bajra:["powder","","#b3a985"],rava:["pile","granule","#efd391"],dalia:["pile","granule","#c3955a"],
+poha:["pile","flake","#f2e7cc"],sugar:["pile","crystal","#ffffff"],jaggery:["pile","cube","#b8732c"],tea:["pile","granule","#3d2618"],
+coffee:["jar","#4a2b1a","#c2501a"],oil:["bottle","#f2c443","#e0a21e"],olive:["bottle","#8f9f33","#2f5d2a"],ghee:["jar","#f5c84a","#1f7a3d"],butter:["butter"],
+pepper:["pile","small","#2d2420"],jeera:["pile","seed","#8b6a43"],mustard:["pile","small","#5a2e1e"],elaichi:["plate","pod","#9bb84a"],badi:["plate","bigpod","#4a2e22"],
+cinnamon:["plate","stick","#a8622f"],star:["plate","star","#7a3e1e"],chilli:["plate","chilli","#c8261a"],
+ketchup:["sauce","#d6332a"],soy:["thin","#3a2116","#c2361b"],vinegar:["thin","#f1ebdd","#2f7aa8"],
+dishgel:["pump","#5db33a","#2f6b1f"],floor:["tall","#8e6ad6","#ffffff"],harpic:["harpic","#2f6fd1","#ffffff"],handwash:["pump","#e86aa8","#ffffff"],
+facial:["tissue","#8fcbe3"],pocket:["pocket","#f6b26b"]};
+const PTS=[[12,34],[18,34.6],[24,35],[30,35.2],[36,35.2],[42,35],[48,34.6],[53,34],[15,30],[21,30.4],[27,30.6],[33,30.6],[39,30.4],[45,30],[51,29.6],[18,25.8],[24,26],[30,26.2],[36,26],[42,25.6],[47,25.2],[22,21.6],[28,21.4],[34,21.6],[40,21.6],[26,17.6],[32,17.2],[38,17.8],[31,13.6]];
+const ROT=[20,-35,65,5,-60,40,-15,80,-45,25,-70,10,55,-25,35,-5,70,-40,15,-80,45,-10,60,-30,30,-55,0,50,-20];
+function shade(hex,amt){const n=parseInt(hex.slice(1),16),f=c=>Math.max(0,Math.min(255,Math.round(c*(1+amt))));return"#"+[n>>16,(n>>8)&255,n&255].map(f).map(c=>c.toString(16).padStart(2,"0")).join("")}
+const BOWL=`<path d="M6 36h52c0 12-11 21-26 21S6 48 6 36z" fill="#fff" stroke="#e6d9cf" stroke-width="1.5"/><path d="M12 44c4 6 11 9 20 9" stroke="#f1e8e1" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+function seed(shape,x,y,r,col,acc){
+  const dk=shade(col,-.28),lt=shade(col,.35),tr=`transform="rotate(${r} ${x} ${y})"`;
+  switch(shape){
+    case"split":return`<ellipse cx="${x}" cy="${y}" rx="3.6" ry="2.7" fill="${col}" stroke="${dk}" stroke-width=".6" ${tr}/><ellipse cx="${x-.6}" cy="${y-.5}" rx="1.6" ry="1" fill="${acc||lt}" opacity=".8" ${tr}/>`;
+    case"bigsplit":return`<ellipse cx="${x}" cy="${y}" rx="4.4" ry="3.3" fill="${col}" stroke="${dk}" stroke-width=".6" ${tr}/><ellipse cx="${x-.8}" cy="${y-.6}" rx="2" ry="1.2" fill="${lt}" opacity=".8" ${tr}/>`;
+    case"lens":return`<ellipse cx="${x}" cy="${y}" rx="3.7" ry="2.2" fill="${col}" stroke="${dk}" stroke-width=".9" ${tr}/>`;
+    case"oval":return`<ellipse cx="${x}" cy="${y}" rx="3.5" ry="2.4" fill="${col}" ${tr}/><ellipse cx="${x-1}" cy="${y-.8}" rx="1.1" ry=".6" fill="#fff" opacity=".45" ${tr}/>`;
+    case"big":return`<circle cx="${x}" cy="${y}" r="4.3" fill="${col}" stroke="${dk}" stroke-width=".6"/><circle cx="${x-1.4}" cy="${y-1.4}" r="1.2" fill="#fff" opacity=".4"/><path d="M${x+1} ${y-3.6}q1 1 0 2" stroke="${dk}" stroke-width=".8" fill="none"/>`;
+    case"round":return`<circle cx="${x}" cy="${y}" r="3.4" fill="${col}" stroke="${dk}" stroke-width=".6"/><circle cx="${x-1}" cy="${y-1}" r=".9" fill="#fff" opacity=".5"/>`;
+    case"small":return`<circle cx="${x-1.8}" cy="${y}" r="2" fill="${col}"/><circle cx="${x+1.9}" cy="${y+.4}" r="2" fill="${col}"/><circle cx="${x}" cy="${y-1.8}" r="2" fill="${shade(col,.15)}"/><circle cx="${x-2.4}" cy="${y-.6}" r=".55" fill="#fff" opacity=".45"/>`;
+    case"long":return`<ellipse cx="${x}" cy="${y}" rx="4.8" ry="1.35" fill="${col}" stroke="#ddd3c4" stroke-width=".5" ${tr}/>`;
+    case"short":return`<ellipse cx="${x}" cy="${y}" rx="3.2" ry="1.6" fill="${col}" stroke="#ddd3c4" stroke-width=".5" ${tr}/>`;
+    case"seed":return`<ellipse cx="${x}" cy="${y}" rx="3.4" ry="1" fill="${col}" ${tr}/><ellipse cx="${x+1.5}" cy="${y+1.6}" rx="3" ry=".9" fill="${dk}" transform="rotate(${r+40} ${x+1.5} ${y+1.6})"/>`;
+    case"granule":return`<circle cx="${x-2}" cy="${y}" r="1.3" fill="${col}"/><circle cx="${x+1.6}" cy="${y-.6}" r="1.2" fill="${dk}"/><circle cx="${x}" cy="${y+1.4}" r="1.2" fill="${lt}"/><circle cx="${x+.4}" cy="${y-1.8}" r="1.1" fill="${col}"/>`;
+    case"flake":return`<path d="M${x-3.5} ${y-1}l3-2.2 4 1.2-1 3-4.4.8z" fill="${col}" stroke="#dccbaa" stroke-width=".6" ${tr}/>`;
+    case"crystal":return`<rect x="${x-1.6}" y="${y-1.6}" width="3.2" height="3.2" rx=".5" fill="#fff" stroke="#e2d8cb" stroke-width=".6" ${tr}/><rect x="${x+1.8}" y="${y-.2}" width="2.4" height="2.4" rx=".4" fill="#f8f4ee" stroke="#e2d8cb" stroke-width=".5"/>`;
+    case"cube":return`<rect x="${x-3.4}" y="${y-3}" width="6.8" height="6" rx="1.6" fill="${col}" stroke="${dk}" stroke-width=".7" ${tr}/><path d="M${x-2} ${y-1.6}h2.6" stroke="${lt}" stroke-width="1" stroke-linecap="round" ${tr}/>`;
+  }return""}
+function picSvg(key){
+  const p=PIC[key];if(!p)return"";const[k,a,b,c]=p;let s="";
+  if(k==="pile"){const col=b,acc=c;s+=`<path d="M8 36Q32 8 56 36z" fill="${shade(col,-.18)}"/>`;
+    const step=a==="cube"?2:1;PTS.forEach(([x,y],i)=>{if(i%step===0)s+=seed(a,x,y,ROT[i%ROT.length],col,acc)});s+=BOWL}
+  else if(k==="powder"){const col=b;s+=`<path d="M8 36C14 22 22 12 32 11s18 11 24 25z" fill="${col}" stroke="${shade(col,-.15)}" stroke-width="1"/><path d="M20 22c3-5 7-7 11-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>`;
+    for(const[x,y]of[[24,28],[34,24],[40,30],[30,32],[46,33],[18,33]])s+=`<circle cx="${x}" cy="${y}" r=".9" fill="${shade(col,-.3)}"/>`;s+=BOWL}
+  else if(k==="plate"){const col=b;s+=`<ellipse cx="32" cy="44" rx="27" ry="11" fill="#fff" stroke="#e6d9cf" stroke-width="1.5"/><ellipse cx="32" cy="43" rx="19" ry="6.5" fill="#f7f1ec"/>`;
+    const dk=shade(col,-.3),lt=shade(col,.3);
+    if(a==="pod")for(const[x,y,r]of[[22,40,-25],[32,44,10],[42,39,30],[28,35,60],[38,34,-10]])s+=`<ellipse cx="${x}" cy="${y}" rx="6" ry="3.6" fill="${col}" stroke="${dk}" stroke-width=".8" transform="rotate(${r} ${x} ${y})"/><path d="M${x-4} ${y}h8" stroke="${dk}" stroke-width=".7" transform="rotate(${r} ${x} ${y})"/>`;
+    if(a==="bigpod")for(const[x,y,r]of[[23,40,-20],[36,43,15],[30,33,70]])s+=`<ellipse cx="${x}" cy="${y}" rx="8" ry="5" fill="${col}" transform="rotate(${r} ${x} ${y})"/><path d="M${x-6} ${y-1}q3 2 6 0t6 0M${x-5} ${y+2}q3 2 6 0" stroke="${lt}" stroke-width=".8" fill="none" transform="rotate(${r} ${x} ${y})"/>`;
+    if(a==="stick")for(const[x,y,r]of[[32,40,-12],[30,34,-18],[34,45,-6]])s+=`<rect x="${x-17}" y="${y-3}" width="34" height="6" rx="3" fill="${col}" stroke="${dk}" stroke-width=".8" transform="rotate(${r} ${x} ${y})"/><path d="M${x-14} ${y-1}h26" stroke="${lt}" stroke-width="1" transform="rotate(${r} ${x} ${y})"/><ellipse cx="${x+17}" cy="${y}" rx="1.6" ry="3" fill="${dk}" transform="rotate(${r} ${x} ${y})"/>`;
+    if(a==="star")for(const[x,y,sc]of[[23,38,1],[40,37,.9],[31,46,.85]]){let d="";for(let i=0;i<16;i++){const rr=i%2?3*sc:10*sc,an=Math.PI*i/8;d+=(i?"L":"M")+(x+rr*Math.cos(an)).toFixed(1)+" "+(y+rr*Math.sin(an)*.8).toFixed(1)}
+      s+=`<path d="${d}z" fill="${col}" stroke="${dk}" stroke-width=".8" stroke-linejoin="round"/>`;for(let i=0;i<8;i++){const an=Math.PI*i/4;s+=`<ellipse cx="${(x+6*sc*Math.cos(an)).toFixed(1)}" cy="${(y+6*sc*Math.sin(an)*.8).toFixed(1)}" rx="1.2" ry=".9" fill="#c79a52"/>`}}
+    if(a==="chilli")for(const[x,y,r]of[[30,40,-10],[34,34,15],[28,46,5]])s+=`<path d="M${x-14} ${y}c6-6 18-6 26-2-6 6-20 7-26 2z" fill="${col}" stroke="${dk}" stroke-width=".8" transform="rotate(${r} ${x} ${y})"/><path d="M${x+12} ${y-2}l4-3" stroke="#3f7a1e" stroke-width="2.4" stroke-linecap="round" transform="rotate(${r} ${x} ${y})"/>`}
+  else if(k==="jar"){s+=`<rect x="15" y="21" width="34" height="37" rx="7" fill="${a}"/><rect x="15" y="21" width="34" height="37" rx="7" fill="#fff" opacity=".12"/><rect x="13" y="12" width="38" height="10" rx="3" fill="${b}"/><rect x="20" y="32" width="24" height="15" rx="3" fill="#fff8ee"/><path d="M19 26v26" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/><path d="M24 39h16" stroke="${b}" stroke-width="3" stroke-linecap="round"/>`}
+  else if(k==="bottle"){s+=`<rect x="27" y="4" width="10" height="7" rx="2" fill="${b}"/><path d="M28 11h8v6c6 2 10 6 10 12v25c0 3-2 5-5 5H23c-3 0-5-2-5-5V29c0-6 4-10 10-12z" fill="${a}" stroke="${shade(a,-.25)}" stroke-width="1"/><rect x="21" y="33" width="22" height="13" rx="3" fill="#fffaf0"/><path d="M26 40h12" stroke="${b}" stroke-width="3" stroke-linecap="round"/><path d="M22 27v22" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/>`}
+  else if(k==="sauce"){s+=`<path d="M26 4h12l2 8H24z" fill="#fff" stroke="#e1d6cc"/><path d="M24 12h16c4 6 8 10 8 18v24c0 3-2 5-5 5H21c-3 0-5-2-5-5V30c0-8 4-12 8-18z" fill="${a}"/><rect x="20" y="32" width="24" height="14" rx="3" fill="#fff8ee"/><circle cx="32" cy="39" r="4" fill="${a}"/><path d="M38 37c2-1 3 0 3 1" stroke="#3f7a1e" stroke-width="1.6" fill="none"/><path d="M21 20c-1 4-2 8-2 12" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45" fill="none"/>`}
+  else if(k==="thin"){s+=`<rect x="28" y="3" width="8" height="7" rx="2" fill="${b}"/><path d="M29 10h6v10c4 2 6 5 6 9v26c0 2-2 4-4 4H27c-2 0-4-2-4-4V29c0-4 2-7 6-9z" fill="${a}" stroke="${shade(a,-.3)}" stroke-width="1"/><rect x="25" y="34" width="14" height="13" rx="2" fill="${a==="#3a2116"?"#fff3e4":"#fff"}" stroke="${shade(a,-.2)}" stroke-width=".6"/><path d="M28 40h8" stroke="${b}" stroke-width="2.6" stroke-linecap="round"/><path d="M26 27v26" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".45"/>`}
+  else if(k==="pump"){s+=`<path d="M30 4h12v4h-8v6h-4z" fill="${b}"/><rect x="28" y="13" width="8" height="8" rx="1.5" fill="${b}"/><rect x="17" y="21" width="30" height="38" rx="9" fill="${a}"/><rect x="22" y="32" width="20" height="15" rx="3" fill="#fff" opacity=".9"/><circle cx="29" cy="38" r="2.4" fill="${a}" opacity=".7"/><circle cx="35" cy="41" r="1.8" fill="${a}" opacity=".5"/><path d="M21 27v24" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"/>`}
+  else if(k==="tall"){s+=`<rect x="26" y="3" width="12" height="7" rx="2" fill="${b}" stroke="#e3dbf3"/><path d="M27 10h10l4 6v38c0 3-2 5-5 5H28c-3 0-5-2-5-5V16z" fill="${a}"/><rect x="25" y="28" width="14" height="18" rx="3" fill="#fff"/><path d="M28 34c2-2 6-2 8 0M28 39c2-2 6-2 8 0" stroke="${a}" stroke-width="1.6" fill="none"/><path d="M26 18v30" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".45"/>`}
+  else if(k==="harpic"){s+=`<path d="M30 16l12-11 5 5-11 10z" fill="${a}"/><rect x="43" y="3" width="7" height="6" rx="1.5" fill="#fff" stroke="#d6e3f6" transform="rotate(45 46 6)"/><path d="M22 18h16c5 0 8 4 8 9v27c0 3-2 5-5 5H21c-3 0-5-2-5-5V24c0-3 3-6 6-6z" fill="${a}"/><rect x="20" y="30" width="22" height="16" rx="3" fill="#fff"/><path d="M24 38h14" stroke="#e33b2e" stroke-width="3" stroke-linecap="round"/><path d="M20 24v28" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".45"/>`}
+  else if(k==="butter"){s+=`<path d="M10 34l22-10 22 10-22 10z" fill="#ffe27a"/><path d="M10 34v12l22 10V44z" fill="#f5c93b"/><path d="M54 34v12L32 56V44z" fill="#e7b521"/><path d="M14 36l18 8 18-8" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/><path d="M10 40l22 10 22-10" stroke="#2f7aa8" stroke-width="2.6" fill="none"/><path d="M18 31l14-6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>`}
+  else if(k==="tissue"){s+=`<path d="M8 28h48v24c0 3-2 5-5 5H13c-3 0-5-2-5-5z" fill="${a}"/><rect x="8" y="26" width="48" height="6" rx="2" fill="${shade(a,-.12)}"/><path d="M22 27c2-10 6-17 12-19 2 6 6 9 10 9-2 4-4 7-4 10" fill="#fff" stroke="#e5ded6" stroke-width="1"/><path d="M14 42c6-4 12 4 18 0s12 4 18 0" stroke="#fff" stroke-width="2.4" fill="none" opacity=".7"/>`}
+  else if(k==="pocket"){s+=`<rect x="12" y="20" width="40" height="30" rx="6" fill="${a}"/><path d="M22 24h20c0 5-4 8-10 8s-10-3-10-8z" fill="#fff"/><path d="M26 24c2-4 10-4 12 0" stroke="#e5ded6" stroke-width="1" fill="none"/><rect x="18" y="38" width="28" height="6" rx="3" fill="#fff" opacity=".6"/><rect x="18" y="20" width="4" height="30" fill="#fff" opacity=".25"/>`}
+  return`<svg class="pic" viewBox="0 0 64 64" aria-hidden="true">${s}</svg>`;
+}
+
+
+// ===== Storage backends: Firebase (shared) or demo (this phone only) =====
+const DEL=Symbol("delete");
+const INC=n=>({__inc:+(+n).toFixed(3)});
+function setPath(o,path,v){const k=path.split(".");let p=o;for(let i=0;i<k.length-1;i++)p=p[k[i]]??(p[k[i]]={});const last=k[k.length-1];if(v===DEL)delete p[last];else if(v&&v.__inc!==undefined)p[last]=+((+p[last]||0)+v.__inc).toFixed(3);else p[last]=v}
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+function demoBackend(){
+  const K="hgp4-demo-db",UK="hgp4-demo-user";
+  const db=ls.get(K)||{homes:{},codes:{},users:{}};
+  let user=ls.get(UK),userCb=null;
+  const subs=new Set();
+  const save=()=>{ls.set(K,db);subs.forEach(f=>f())};
+  const setUser=u=>{user=u;ls.set(UK,u);userCb&&userCb(u)};
+  const watch=fn=>{subs.add(fn);setTimeout(fn);return()=>subs.delete(fn)};
+  const clone=x=>JSON.parse(JSON.stringify(x));
+  return{demo:true,
+    onUser(cb){userCb=cb;setTimeout(()=>cb(user))},
+    async signUp(e,p){if(p.length<6)throw{code:"auth/weak-password"};if(db.users["o:"+e])throw{code:"auth/email-already-in-use"};db.users["o:"+e]={pw:p};save();setUser({uid:"o:"+e,anon:false})},
+    async logIn(e,p){const u=db.users["o:"+e];if(!u||u.pw!==p)throw{code:"auth/invalid-credential"};setUser({uid:"o:"+e,anon:false})},
+    async reset(){},
+    async logout(){setUser(null)},
+    async myHome(){return db.users[user.uid]?.hid||null},
+    async createHome(name,owner,items,code,extra){const hid="h"+Date.now();db.homes[hid]={...(extra||{}),owner:user.uid,code,name,items,members:{[user.uid]:{name:owner,role:"owner",at:Date.now()}},log:[]};db.codes[code]=hid;db.users[user.uid].hid=hid;save();return hid},
+    async join(code,name){const hid=db.codes[code];if(!hid||!db.homes[hid])throw new Error("badcode");if(!user)setUser({uid:"m"+Date.now(),anon:true});db.homes[hid].members[user.uid]={name,role:"member",at:Date.now()};save();return hid},
+    watchHome(hid,cb,err){return watch(()=>{const h=db.homes[hid];if(!h||!user||!h.members[user.uid])return err({code:"permission-denied"});const{members,log,...rest}=h;cb(clone(rest))})},
+    watchMembers(hid,cb){return watch(()=>{const h=db.homes[hid];if(h)cb(Object.entries(h.members).map(([uid,m])=>({uid,...m})))})},
+    watchLog(hid,cb){return watch(()=>{const h=db.homes[hid];if(h)cb(clone(h.log.slice(-150).reverse()))})},
+    async commit(hid,up,logs,me){const h=db.homes[hid];for(const[k,v]of Object.entries(up))setPath(h,k,v);for(const l of logs)h.log.push({...l,by:me.uid,byName:me.name,at:Date.now()});save()},
+    async changeCode(hid,old,code){delete db.codes[old];db.codes[code]=hid;db.homes[hid].code=code;save()},
+    async removeMember(hid,uid){delete db.homes[hid].members[uid];save()},
+    watchPhotos(hid,cb){return watch(()=>{const h=db.homes[hid];if(h)cb({...(h.photos||{})})})},
+    async setPhoto(hid,id,url){const h=db.homes[hid];h.photos=h.photos||{};if(url)h.photos[id]=url;else delete h.photos[id];save()},
+    async rename(hid,name){db.homes[hid].members[user.uid].name=name;save()},
+    uid:()=>user?.uid};
+}
+
+async function firebaseBackend(cfg){
+  const base=`https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}/`;
+  const[A,Au,F]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")]);
+  const app=A.initializeApp(cfg),auth=Au.getAuth(app);
+  let db;try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
+  const d=(...p)=>F.doc(db,...p);
+  const ms=v=>v&&v.toMillis?v.toMillis():v;
+  return{demo:false,
+    onUser(cb){Au.onAuthStateChanged(auth,u=>cb(u?{uid:u.uid,anon:u.isAnonymous}:null))},
+    signUp:(e,p)=>Au.createUserWithEmailAndPassword(auth,e,p),
+    logIn:(e,p)=>Au.signInWithEmailAndPassword(auth,e,p),
+    reset:e=>Au.sendPasswordResetEmail(auth,e),
+    logout:()=>Au.signOut(auth),
+    async myHome(){const s=await F.getDoc(d("users",auth.currentUser.uid));return s.exists()?s.data().hid:null},
+    async createHome(name,owner,items,code,extra){
+      const uid=auth.currentUser.uid,ref=F.doc(F.collection(db,"households")),b=F.writeBatch(db);
+      b.set(ref,{...(extra||{}),owner:uid,code,name,items,created:F.serverTimestamp()});
+      b.set(d("households",ref.id,"members",uid),{name:owner,role:"owner",at:F.serverTimestamp()});
+      b.set(d("codes",code),{hid:ref.id});
+      b.set(d("users",uid),{hid:ref.id});
+      await b.commit();return ref.id},
+    async join(code,name){
+      if(!auth.currentUser)await Au.signInAnonymously(auth);
+      const s=await F.getDoc(d("codes",code));if(!s.exists())throw new Error("badcode");
+      const hid=s.data().hid;
+      await F.setDoc(d("households",hid,"members",auth.currentUser.uid),{name,role:"member",code,at:F.serverTimestamp()});
+      return hid},
+    watchHome(hid,cb,err){return F.onSnapshot(d("households",hid),s=>s.exists()?cb(s.data()):err({code:"permission-denied"}),err)},
+    watchMembers(hid,cb){return F.onSnapshot(F.collection(db,"households",hid,"members"),q=>cb(q.docs.map(x=>({uid:x.id,...x.data()}))),()=>{})},
+    watchLog(hid,cb){return F.onSnapshot(F.query(F.collection(db,"households",hid,"log"),F.orderBy("at","desc"),F.limit(150)),q=>cb(q.docs.map(x=>{const v=x.data({serverTimestamps:"estimate"});return{...v,at:ms(v.at)}})),()=>{})},
+    async commit(hid,up,logs,me){
+      const b=F.writeBatch(db),u={};
+      for(const[k,v]of Object.entries(up))u[k]=v===DEL?F.deleteField():(v&&v.__inc!==undefined)?F.increment(v.__inc):v;
+      if(Object.keys(u).length)b.update(d("households",hid),u);
+      for(const l of logs)b.set(F.doc(F.collection(db,"households",hid,"log")),{...l,by:me.uid,byName:me.name,at:F.serverTimestamp()});
+      await b.commit()},
+    async changeCode(hid,old,code){const b=F.writeBatch(db);b.update(d("households",hid),{code});b.delete(d("codes",old));b.set(d("codes",code),{hid});await b.commit()},
+    removeMember:(hid,uid)=>F.deleteDoc(d("households",hid,"members",uid)),
+    watchPhotos(hid,cb){return F.onSnapshot(F.collection(db,"households",hid,"photos"),q=>cb(Object.fromEntries(q.docs.map(x=>[x.id,x.data().d]))),()=>{})},
+    setPhoto:(hid,id,url)=>url?F.setDoc(d("households",hid,"photos",id),{d:url,by:auth.currentUser.uid}):F.deleteDoc(d("households",hid,"photos",id)),
+    rename:(hid,name)=>F.updateDoc(d("households",hid,"members",auth.currentUser.uid),{name}),
+    uid:()=>auth.currentUser?.uid};
+}
+
+
+
+// ===== App state =====
+let B,user=null,busy=false,hid=null,home=null,members=[],logs=[],unsubs=[],photos={};
+let screen="loading",authMode="signup",view="home",page="kitchen",q="",moreTab="activity",who="all",formMsg="",countMode=false;
+let lang=ls.get("hgp-lang")||"en";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const t=(k,vars)=>{let s=T[lang][k]??T.en[k]??k;if(vars)for(const[a,b]of Object.entries(vars))s=s.replace("{"+a+"}",b);return s};
+const L=()=>LI[lang];
+const nmOf=n=>typeof n==="string"?n:(n?.[L()]||n?.[0]||"");
+const enOf=n=>typeof n==="string"?"":n?.[0]||"";
+const num=x=>{x=+x||0;return Number.isInteger(x)?String(x):String(+x.toFixed(2))};
+const packName=i=>(PACKS[i.pk]||PACKS.pkt)[L()];
+const packDesc=i=>(+i.ps&&SIZEU[i.su]?`${num(i.ps)} ${SIZEU[i.su][L()]} `:"")+packName(i);
+const items=()=>Object.entries(home?.items||{}).map(([id,v])=>({id,...v})).sort((a,b)=>(a.id[0]==="d"?a.id:"z"+(a.at0||0)).localeCompare(b.id[0]==="d"?b.id:"z"+(b.at0||0)));
+const have=i=>Math.max(0,+i.have||0);
+const openN=i=>Math.max(0,+i.open||0);
+const inCart=i=>(+i.cart||0)>0;
+const me=()=>members.find(m=>m.uid===B.uid())||{uid:B.uid(),name:"",role:"member"};
+const isOwner=()=>home&&home.owner===B.uid();
+const dateStr=ms=>new Date(ms).toLocaleDateString(lang+"-IN",{day:"numeric",month:"short"});
+
+// ===== Learning: every "opened one" is one packet used. =====
+const DAY=864e5;
+const monthKey=ts=>{const d=new Date(ts);return"m"+d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")};
+function usage(i){
+  if(!i.since)return null;
+  const now=Date.now(),d0=new Date(now),winStart=Math.max(i.since,new Date(d0.getFullYear(),d0.getMonth()-2,1).getTime());
+  const k0=monthKey(winStart);let used=0;for(const[k,v]of Object.entries(i.m||{}))if(k>=k0)used+=+v||0;
+  const days=Math.max(1,(now-winStart)/DAY),tracked=(now-i.since)/DAY,rate=used/days,stock=have(i)+openN(i)*.5;
+  return{rate,ready:tracked>=14&&(+i.uc||0)>=2&&rate>0,tracked:Math.floor(tracked),days:Math.round(days),month:rate*30,left:rate>0?stock/rate:Infinity};
+}
+const cycle=()=>+home?.cycle||30;
+// How many to order: learned usage until the next order (+10%), else the set monthly amount; minus what's unopened.
+function cartQty(i){const u=usage(i),stock=have(i)+openN(i)*.5;
+  const need=u&&u.ready?u.rate*cycle()*1.1:(+i.q||1)*cycle()/30;return Math.max(1,Math.ceil(need-stock-1e-9))}
+const soonList=()=>items().filter(i=>{if(inCart(i)||!i.since)return false;const u=usage(i);if(u&&u.ready)return u.left<cycle();return have(i)===0});
+const urgent=()=>items().filter(i=>{if(inCart(i)||!i.since)return false;const u=usage(i);return have(i)===0||(u&&u.ready&&u.left<7)});
+const state=i=>!i.since?"":have(i)===0&&openN(i)===0?"out":have(i)===0?"low":"";
+
+const toastEl=$("toast"),undoBtn=$("undoBtn");let undoFn=null;
+function toast(m,undo){$("toastMsg").textContent=m;undoFn=undo||null;undoBtn.hidden=!undo;undoBtn.textContent=t("undo");
+  toastEl.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>{toastEl.classList.remove("on");undoFn=null},undo?7000:2200)}
+undoBtn.onclick=()=>{const f=undoFn;undoFn=null;toastEl.classList.remove("on");if(f)f()};
+
+const ago=ms=>{if(!ms)return"";const s=(ms-Date.now())/1000,r=new Intl.RelativeTimeFormat(lang,{numeric:"auto"});
+  if(Math.abs(s)<45)return r.format(0,"second");
+  for(const[u,d,n]of[["minute",60,60],["hour",3600,24],["day",86400,30]])if(Math.abs(s/d)<n)return r.format(Math.round(s/d),u);
+  return dateStr(ms)};
+const genCode=()=>{const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint8Array(8));return[...r].map(x=>a[x%32]).join("")};
+const fmtCode=c=>c?c.slice(0,4)+"-"+c.slice(4):"";
+const normCode=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+const errText=e=>{const c=e?.code||e?.message||"";
+  if(c==="badcode")return t("badCode");if(c.includes("email-already"))return t("emailUsed");
+  if(c.includes("weak-password"))return t("weakPw");if(c.includes("invalid")||c.includes("wrong-password")||c.includes("user-not-found"))return t("badLogin");
+  if(c.includes("permission"))return t("badCode");return t("netErr")};
+
+// ===== Sessions =====
+function stopWatching(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[]}
+function openHome(id){
+  stopWatching();hid=id;ls.set("hgp-hid",id);home=null;members=[];logs=[];photos={};screen="app";view="home";render();
+  unsubs.push(B.watchHome(id,h=>{home=h;for(const[k,p]of Object.entries(pend))if(home.items?.[k]){home.items[k].have=p.h;home.items[k].open=p.o}soft()},e=>{if(String(e?.code).includes("permission")){stopWatching();ls.set("hgp-hid",null);hid=null;screen="removed";render()}}));
+  unsubs.push(B.watchMembers(id,m=>{members=m;soft()}));
+  unsubs.push(B.watchLog(id,l=>{logs=l;soft()}));
+  unsubs.push(B.watchPhotos(id,p=>{photos=p;soft()}));
+}
+async function route(){
+  if(busy)return;
+  const saved=ls.get("hgp-hid");
+  if(user&&saved){openHome(saved);return}
+  if(user&&!user.anon){try{const h=await B.myHome();if(h){openHome(h);return}screen="setup"}catch(e){screen="welcome"}render();return}
+  if(screen==="loading")screen=location.hash.startsWith("#join-")?"join":"welcome";
+  render();
+}
+
+// ===== Saving: every change carries the person's name =====
+function logEntry(i,kind,from,to,extra){return{item:i.id,iname:i.n,kind,from:from??null,to:to??null,...(extra||{})}}
+async function save(up,lg){try{await B.commit(hid,up,lg,me())}catch(e){toast(t("netErr"))}}
+const neg=up=>Object.fromEntries(Object.entries(up).filter(([,v])=>v&&v.__inc!==undefined).map(([k,v])=>[k,INC(-v.__inc)]));
+
+// The three everyday actions, each with an undo.
+function act(id,kind){
+  const i={id,...home.items[id]},b=`items.${id}`,now=Date.now(),key=monthKey(now),m=me(),nm=nmOf(i.n);
+  const up={[b+".by"]:m.name,[b+".at"]:now},lg=[],undoUp={};let msg=t("saved");
+  if(!i.since)up[b+".since"]=now;
+  const autoCart=()=>{if(inCart(i))return;const qn=cartQty({...i,have:0});up[b+".cart"]=qn;undoUp[b+".cart"]=DEL;lg.push(logEntry(i,"cartAuto",null,qn));msg=t("autoAdded",{item:nm})};
+  if(kind==="open"){if(have(i)<=0)return;
+    Object.assign(up,{[b+".have"]:INC(-1),[b+".open"]:INC(1),[b+".m."+key]:INC(1),[b+".uc"]:INC(1)});
+    lg.push(logEntry(i,"open",have(i),have(i)-1));if(have(i)-1===0)autoCart()}
+  else if(kind==="finish"){if(openN(i)<=0)return;
+    up[b+".open"]=INC(-1);lg.push(logEntry(i,"finish",openN(i),openN(i)-1));if(have(i)===0&&openN(i)-1===0)autoCart()}
+  else if(kind==="buy"){
+    Object.assign(up,{[b+".have"]:INC(1),[b+".b."+key]:INC(1),[b+".lb"]:now});undoUp[b+".lb"]=i.lb??DEL;
+    lg.push(logEntry(i,"buy",have(i),have(i)+1))}
+  Object.assign(undoUp,neg(up));if(!i.since)undoUp[b+".since"]=DEL;
+  save(up,lg);
+  toast(msg,()=>save(undoUp,[logEntry(i,"undo",null,null)]));
+}
+function addToCart(id,auto){const i={id,...home.items[id]},qn=cartQty(i);save({[`items.${id}.cart`]:qn},[logEntry(i,"cartAdd",null,qn)]);toast(t("saved"))}
+function arrive(ids){
+  const up={},lg=[],now=Date.now(),key=monthKey(now),m=me();
+  for(const id of ids){const i={id,...home.items[id]},n=+i.cart||0;if(!n)continue;const b=`items.${id}`;
+    Object.assign(up,{[b+".have"]:INC(n),[b+".b."+key]:INC(n),[b+".lb"]:now,[b+".cart"]:DEL,[b+".by"]:m.name,[b+".at"]:now});
+    if(!i.since)up[b+".since"]=now;lg.push(logEntry(i,"arrived",have(i),have(i)+n))}
+  if(lg.length){save(up,lg);toast(t("done"))}
+}
+// Counting mode: set exact numbers; not usage. Saved 1.2s after the last tap, as one log line per item.
+const pend={};let ptimer=null;
+function setCount(id,field,delta){
+  const it=home.items[id];if(!it)return;
+  if(!(id in pend))pend[id]={h0:have(it),o0:openN(it),h:have(it),o:openN(it)};
+  const p=pend[id];if(field==="h")p.h=Math.max(0,p.h+delta);else p.o=Math.max(0,p.o+delta);
+  it.have=p.h;it.open=p.o;clearTimeout(ptimer);ptimer=setTimeout(flush,1200);render();
+}
+function flush(){
+  clearTimeout(ptimer);const up={},lg=[],m=me(),now=Date.now();
+  for(const[id,p]of Object.entries(pend)){delete pend[id];const it=home?.items?.[id];if(!it||(p.h===p.h0&&p.o===p.o0))continue;const b=`items.${id}`;
+    Object.assign(up,{[b+".have"]:p.h,[b+".open"]:p.o,[b+".by"]:m.name,[b+".at"]:now});if(!it.since)up[b+".since"]=now;
+    if(p.h>0&&it.cart&&it.ca==="auto"){} // leave cart alone; people decide
+    lg.push(logEntry({id,...it},"count",p.h0,p.h,{of:p.o0,ot:p.o}))}
+  if(lg.length)save(up,lg);
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)flush()});
+
+// ===== Pictures (own illustrations) and icons =====
+const ic=(n,cls="")=>`<svg class="ic ${cls}" aria-hidden="true"><use href="#${n.startsWith("b-")?n:"i-"+n}"/></svg>`;
+const ART={
+bell:`<svg class="art" viewBox="0 0 120 110" aria-hidden="true"><defs><linearGradient id="gBell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa253"/><stop offset="1" stop-color="#f05a12"/></linearGradient></defs><g class="ring"><circle cx="60" cy="14" r="6" fill="#f05a12"/><path d="M60 18c-20 0-30 15-30 34v14c0 6-4 10-12 15h84c-8-5-12-9-12-15V52c0-19-10-34-30-34z" fill="url(#gBell)"/><path d="M44 36c-5 6-6 14-6 22" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".85" fill="none"/><path d="M18 81h84c0 4-3 7-8 7H26c-5 0-8-3-8-7z" fill="#e24e0c"/><circle cx="60" cy="93" r="7" fill="#5b2a0e"/></g><path d="M14 40c-4 6-4 14 0 20M8 34c-7 10-7 22 0 32M106 40c4 6 4 14 0 20M112 34c7 10 7 22 0 32" stroke="#9ccf4a" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M42 102l-8 4M78 102l8 4M60 104v5" stroke="#f05a12" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+jar:`<svg class="art" viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="6" width="28" height="9" rx="3" fill="#f26b1d"/><rect x="16" y="13" width="32" height="4" rx="2" fill="#c2501a"/><path d="M17 19h30c3 0 5 2 5 5v27c0 5-4 9-9 9H21c-5 0-9-4-9-9V24c0-3 2-5 5-5z" fill="#fff4e6" stroke="#e7c9ad" stroke-width="2"/><path d="M13 36h38v15c0 5-4 9-9 9H22c-5 0-9-4-9-9z" fill="#f7c25c"/><g fill="#e09a1e"><circle cx="22" cy="44" r="1.8"/><circle cx="30" cy="40" r="1.8"/><circle cx="38" cy="46" r="1.8"/><circle cx="44" cy="41" r="1.8"/><circle cx="26" cy="51" r="1.8"/><circle cx="36" cy="53" r="1.8"/></g><path d="M19 24v22" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".9"/></svg>`,
+clip:`<svg class="art" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="8" width="44" height="52" rx="8" fill="#8fbf45"/><rect x="15" y="14" width="34" height="41" rx="5" fill="#fff"/><rect x="23" y="4" width="18" height="10" rx="4" fill="#5b2a0e"/><path d="M21 27l4 4 8-8" stroke="#f26b1d" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M37 28h7M21 41h23M21 48h15" stroke="#e7d9cf" stroke-width="4" stroke-linecap="round"/></svg>`,
+basket:`<svg class="art" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 28L28 12M44 28L36 12" stroke="#5b2a0e" stroke-width="4" stroke-linecap="round"/><path d="M30 26c-2-8 4-14 10-14-1 7-5 12-10 14z" fill="#8fbf45"/><ellipse cx="22" cy="26" rx="7" ry="6" fill="#f26b1d"/><rect x="34" y="18" width="12" height="12" rx="3" fill="#f7c25c"/><path d="M6 28h52l-6 26c-1 4-4 6-8 6H20c-4 0-7-2-8-6z" fill="#f08a3c"/><path d="M6 28h52v4H6z" fill="#c2501a"/><path d="M22 36v16M32 36v16M42 36v16" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/></svg>`,
+house:`<svg class="art" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 30L32 10l24 20" fill="none" stroke="#5b2a0e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 28h36v26c0 3-2 5-5 5H19c-3 0-5-2-5-5z" fill="#f7c25c"/><rect x="27" y="40" width="10" height="19" rx="3" fill="#f26b1d"/><rect x="18" y="34" width="7" height="7" rx="2" fill="#fff"/><rect x="39" y="34" width="7" height="7" rx="2" fill="#fff"/><circle cx="50" cy="14" r="5" fill="#8fbf45"/></svg>`,
+key:`<svg class="art" viewBox="0 0 64 64" aria-hidden="true"><circle cx="22" cy="32" r="14" fill="#f26b1d"/><circle cx="22" cy="32" r="5" fill="#fdd8bf"/><path d="M34 29h24v7h-5v6h-6v-6h-4v5h-6v-5h-3z" fill="#5b2a0e"/><path d="M14 24c2-3 5-5 9-5" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/></svg>`};
+const TINT={grain:"yellow",dal:"peach",spice:"pink",oil:"green",bev:"lilac",sauce:"peach",snack:"yellow",clean:"sky",care:"pink"};
+const CATICON={sauce:"drop",grain:"grains",dal:"bowl-steam",spice:"pepper",oil:"drop",bev:"coffee",snack:"cookie",clean:"broom",care:"hand-soap"};
+const photoOf=id=>{const u=photos[id];return typeof u==="string"&&u.startsWith("data:image/")?u:""};
+const picOf=i=>{const ph=photoOf(i.id);return ph?`<img class="photo" src="${esc(ph)}" alt="">`:PIC[i.p]?picSvg(i.p):ic(CATICON[i.c]||"package")};
+const icoOf=i=>`<span class="ico t-${TINT[i.c]||"peach"}">${picOf(i)}</span>`;
+
+// ===== Calendar and reminders =====
+const dkey=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
+const sod=ts=>{const d=new Date(ts);d.setHours(0,0,0,0);return d};
+const parseKey=k=>new Date(+k.slice(0,4),+k.slice(4,6)-1,+k.slice(6,8));
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const reminders=()=>Object.entries(home?.reminders||{}).map(([id,v])=>({id,...v}));
+const titleOf=r=>nmOf(r.t);
+function occurs(r,d){const s=parseKey(r.start);if(sod(d)<s)return false;
+  switch(r.rep){case"daily":return true;case"weekly":return d.getDay()===s.getDay();
+    case"monthly":{const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return d.getDate()===Math.min(s.getDate(),last)}
+    case"cycle":return Math.round((sod(d)-s)/DAY)%cycle()===0;default:return dkey(d)===r.start}}
+function nextOf(r,from){for(let n=0;n<400;n++){const d=addDays(from,n);if(occurs(r,d))return d}return null}
+const repText=r=>r.rep==="cycle"?t("r_cycle",{d:cycle()}):t("r_"+(r.rep||"none"));
+function dayEvents(d){
+  const k=dkey(d),tk=dkey(new Date());
+  const rem=reminders().filter(r=>occurs(r,d)).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+  const outs=k>=tk?items().filter(i=>{const u=usage(i);return u&&u.ready&&isFinite(u.left)&&have(i)+openN(i)>0&&dkey(addDays(sod(Date.now()),Math.floor(u.left)))===k}):[];
+  const acts=logs.filter(l=>l.at&&dkey(new Date(l.at))===k);
+  return{rem,outs,acts,any:rem.length+outs.length+acts.length>0};
+}
+function agenda(d){
+  const{rem,outs,acts}=dayEvents(d),k=dkey(d);let h="";
+  for(const r of rem){const done=r.done?.[k];
+    h+=`<div class="tl"><button class="tick${done?" on":""}" data-rdone="${esc(r.id)}" data-day="${k}" aria-pressed="${!!done}" aria-label="${esc(t("markDone"))}: ${esc(titleOf(r))}">${done?ic("b-check"):""}</button>
+    <button class="card${done?" done":""}" data-redit="${esc(r.id)}"><span class="ico t-peach">${ic("bell")}</span><span><b>${esc(titleOf(r))}</b><small>${done?esc(t("doneBy",{name:done})):esc(repText(r))}</small></span>
+    <span class="side">${ic("clock")}${esc(r.time||"")}</span></button></div>`}
+  for(const i of outs)h+=`<div class="tl"><span class="tick dot"></span><button class="card" data-edit="${esc(i.id)}">${icoOf(i)}<span><b>${esc(nmOf(i.n))}</b><small>${esc(t("runsOutOn"))}</small></span><span class="side" style="color:var(--red)">${ic("warning")}</span></button></div>`;
+  if(acts.length){const names=[...new Set(acts.map(a=>a.byName))].join(", ");
+    h+=`<div class="tl"><span class="tick dot"></span><button class="card" data-more="activity"><span class="ico t-lilac">${ic("clock-counter-clockwise")}</span><span><b>${esc(t("changesBy",{n:acts.length}))}</b><small>${esc(names)}</small></span><span class="side">${ic("b-caret-right")}</span></button></div>`}
+  return h||`<p class="hint">${esc(t("dayEmpty"))}</p>`;
+}
+function gcalUrl(r){
+  const[hh,mm]=(r.time||"10:00").split(":"),st=`${r.start}T${hh}${mm}00`,e=parseKey(r.start);e.setHours(+hh,+mm+30);
+  const en=`${dkey(e)}T${String(e.getHours()).padStart(2,"0")}${String(e.getMinutes()).padStart(2,"0")}00`;
+  const rr={daily:"FREQ=DAILY",weekly:"FREQ=WEEKLY",monthly:"FREQ=MONTHLY",cycle:`FREQ=DAILY;INTERVAL=${cycle()}`}[r.rep];
+  return"https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(titleOf(r)+" · "+home.name)+"&dates="+st+"/"+en+"&ctz=Asia/Kolkata"+(rr?"&recur="+encodeURIComponent("RRULE:"+rr):"")+"&details="+encodeURIComponent(location.origin+location.pathname);
+}
+function icsUrl(r){
+  const[hh,mm]=(r.time||"10:00").split(":"),st=`${r.start}T${hh}${mm}00`,e=parseKey(r.start);e.setHours(+hh,+mm+30);
+  const en=`${dkey(e)}T${String(e.getHours()).padStart(2,"0")}${String(e.getMinutes()).padStart(2,"0")}00`;
+  const rr={daily:"FREQ=DAILY",weekly:"FREQ=WEEKLY",monthly:"FREQ=MONTHLY",cycle:`FREQ=DAILY;INTERVAL=${cycle()}`}[r.rep];
+  const now=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z",sum=(titleOf(r)+" · "+home.name).replace(/[,;\\]/g," ");
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Home Grocery Planner//EN","BEGIN:VEVENT",`UID:${r.id}@home-grocery`,`DTSTAMP:${now}`,`DTSTART;TZID=Asia/Kolkata:${st}`,`DTEND;TZID=Asia/Kolkata:${en}`,`SUMMARY:${sum}`,rr?`RRULE:${rr}`:"","BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:${sum}`,"TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].filter(Boolean).join("\r\n");
+  return"data:text/calendar;charset=utf-8,"+encodeURIComponent(ics);
+}
+function defaultReminders(){
+  const now=sod(Date.now()),first=now.getDate()===1?now:new Date(now.getFullYear(),now.getMonth()+1,1),sun=addDays(now,(7-now.getDay())%7);
+  const tt=k=>["en","hi","mr","gu"].map(l=>T[l][k]);
+  return{r1:{t:tt("p_order"),start:dkey(first),time:"10:00",rep:"monthly"},r2:{t:tt("p_count"),start:dkey(sun),time:"11:00",rep:"weekly"}};
+}
+
+// ===== Rendering =====
+let deferred=false,selDay=sod(Date.now()),weekOff=0,calMonth=null;
+function soft(){const a=document.activeElement;if(a&&a.matches("#view input")&&screen==="app"){deferred=true;return}render()}
+document.addEventListener("focusout",()=>setTimeout(()=>{if(deferred&&!document.activeElement?.matches("#view input")){deferred=false;render()}}));
+function greet(){const h=new Date().getHours();return t(h<12?"greetM":h<17?"greetA":"greetE",{name:me().name||""})}
+function headerBits(){
+  document.documentElement.lang=lang;
+  const inApp=screen==="app"&&home,homeV=inApp&&view==="home";
+  $("top").classList.toggle("compact",inApp&&!homeV);
+  $("title").textContent=homeV?greet():inApp?home.name:t("title");
+  $("subtitle").textContent=homeV?new Date().toLocaleDateString(lang+"-IN",{weekday:"long",day:"numeric",month:"long"}):inApp?(me().name?t("signedAs",{name:me().name}):""):t("tagline");
+  document.title=inApp?home.name+" · "+t("title"):t("title");
+  $("langBtn").innerHTML=ic("translate")+esc({en:"EN",hi:"हि",mr:"म",gu:"ગુ"}[lang]);
+  const av=$("avatar");av.hidden=!inApp;av.textContent=(me().name||"?").trim().charAt(0).toUpperCase();av.setAttribute("aria-label",t("settingsH"));
+  $("nav").hidden=!inApp;
+  const fab=$("fab");fab.hidden=!(inApp&&["home","pantry","calendar"].includes(view));fab.innerHTML=ic("b-plus");
+  fab.setAttribute("aria-label",view==="pantry"?t("add"):t("newReminder"));
+  if(inApp){
+    for(const k of["home","pantry","update","cart","more"])$("tab-"+k).querySelector("span").textContent=t(k);
+    const cb=$("tab-cart");cb.querySelector(".badge")?.remove();const n=items().filter(inCart).length;
+    if(n)cb.insertAdjacentHTML("beforeend",`<b class="badge">${n}</b>`);
+    for(const b of document.querySelectorAll("nav button"))b.setAttribute("aria-selected",b.dataset.v===view||(view==="calendar"&&b.dataset.v==="home"));
+  }
+}
+function vWelcome(){return`<div style="height:14px"></div><button class="big pri" data-go="owner"><span><span class="tt">${esc(t("iOwner"))}</span><span>${esc(t("iOwnerSub"))}</span></span>${ART.house}</button>
+  <button class="big" data-go="join"><span><span class="tt">${esc(t("iJoin"))}</span><span>${esc(t("iJoinSub"))}</span></span>${ART.key}</button>
+  ${B.demo?`<p class="note">${esc(t("demo"))}</p>`:""}`}
+function vOwner(){const su=authMode==="signup";return`<div class="set" style="margin-top:14px"><h2>${esc(t(su?"signUp":"logIn"))}</h2>
+  <form id="authForm" novalidate><label for="em">${esc(t("email"))}</label><input class="field" id="em" type="email" autocomplete="email" required>
+  <label for="pw">${esc(t("password"))}</label><input class="field" id="pw" type="password" autocomplete="${su?"new-password":"current-password"}" minlength="6" required>
+  ${formMsg}<div class="acts"><button class="btn pri" type="submit">${esc(t(su?"signUp":"logIn"))}</button></div></form>
+  <button class="link" data-auth="${su?"login":"signup"}">${esc(t(su?"toLogin":"toSignup"))}</button>
+  ${su?"":`<br><button class="link" id="forgot">${esc(t("forgot"))}</button>`}</div>
+  <button class="link" data-go="welcome">← ${esc(t("back"))}</button>`}
+function vSetup(){return`<div class="set" style="margin-top:14px"><h2>${esc(t("setupH"))}</h2><form id="setupForm" novalidate>
+  <label for="hn">${esc(t("homeName"))}</label><input class="field" id="hn" placeholder="${esc(t("homePh"))}" required>
+  <label for="yn">${esc(t("yourName"))}</label><input class="field" id="yn" placeholder="${esc(t("namePh"))}" autocomplete="given-name" required>
+  <p class="note">${esc(t("nameHint"))}</p>${formMsg}
+  <div class="acts"><button class="btn pri" type="submit">${esc(t("create"))}</button></div></form></div>`}
+function vJoin(){const pre=location.hash.startsWith("#join-")?fmtCode(normCode(location.hash.slice(6))):"";
+  return`<div class="set" style="margin-top:14px"><h2>${esc(t("joinH"))}</h2><form id="joinForm" novalidate>
+  <label for="jc">${esc(t("code"))}</label><input class="field" id="jc" value="${esc(pre)}" placeholder="ABCD-2345" autocapitalize="characters" autocomplete="off" style="font:800 20px ui-monospace,monospace;letter-spacing:.08em" required>
+  <label for="jn">${esc(t("yourName"))}</label><input class="field" id="jn" placeholder="${esc(t("namePh"))}" autocomplete="given-name" required>
+  <p class="note">${esc(t("nameHint"))}</p>${formMsg}
+  <div class="acts"><button class="btn pri" type="submit">${esc(t("join"))}</button></div></form></div>
+  <button class="link" data-go="welcome">← ${esc(t("back"))}</button>`}
+function vRemoved(){return`<div class="empty">${ART.basket}<div class="tt">${esc(t("removedH"))}</div>${esc(t("removedP"))}<div class="acts" style="justify-content:center"><button class="btn pri" data-go="welcome">${esc(t("ok"))}</button></div></div>`}
+
+function weekStrip(){
+  const today=sod(Date.now()),ws=addDays(today,-((today.getDay()+6)%7)+weekOff*7);
+  const days=[...Array(7)].map((_,n)=>addDays(ws,n));
+  const label=ws.toLocaleDateString(lang+"-IN",{month:"long",year:"numeric"});
+  return`<div class="week"><div class="wk-h"><button data-wk="-1" aria-label="‹">${ic("b-caret-left")}</button><b>${esc(label)}</b><button data-wk="1" aria-label="›">${ic("b-caret-right")}</button></div>
+  <div class="days">${days.map(d=>`<span class="dn${dkey(d)===dkey(selDay)?" cur":""}">${esc(d.toLocaleDateString(lang+"-IN",{weekday:"short"}))}</span>`).join("")}
+  ${days.map(d=>{const k=dkey(d),ev=dayEvents(d);return`<button class="dbtn${k===dkey(today)?" today":""}" data-day-pick="${k}" aria-pressed="${k===dkey(selDay)}" aria-label="${esc(d.toLocaleDateString(lang+"-IN",{weekday:"long",day:"numeric",month:"long"}))}">${d.getDate()}${ev.rem.length||ev.outs.length?`<span class="dot"></span>`:""}</button>`}).join("")}</div></div>`;
+}
+function hero(){
+  const today=sod(Date.now()),k=dkey(today),due=reminders().filter(r=>occurs(r,today)&&!r.done?.[k]).sort((a,b)=>(a.time||"").localeCompare(b.time||""))[0];
+  if(due)return`<div class="hero"><div><h2>${esc(titleOf(due))}</h2><p>${esc(t("today"))} · ${esc(due.time||"")} · ${esc(repText(due))}</p>
+    <button class="pillbtn" data-rdone="${esc(due.id)}" data-day="${k}">${ic("b-check")}${esc(t("markDone"))}</button></div>${ART.bell}</div>`;
+  let next=null;for(const r of reminders()){const d=nextOf(r,addDays(today,1));if(d&&(!next||d<next.d))next={r,d}}
+  return`<div class="hero"><div><h2>${esc(t("setReminderH"))}</h2><p>${esc(t("setReminderP"))}${next?`<br><b>${esc(titleOf(next.r))}</b> · ${esc(next.d.toLocaleDateString(lang+"-IN",{weekday:"short",day:"numeric",month:"short"}))}`:""}</p>
+    <button class="pillbtn" data-newrem="1">${esc(t("setNow"))}</button></div>${ART.bell}</div>`;
+}
+function vHome(){
+  const all=items(),openC=all.reduce((s,i)=>s+openN(i),0),cartC=all.filter(inCart).length,u=urgent().length,isToday=dkey(selDay)===dkey(new Date());
+  return`${weekStrip()}${hero()}
+  <div class="tiles">
+  <button class="tile t-yellow" data-v="pantry">${ART.jar}<span class="tt">${esc(t("pantry"))}</span><span class="d">${all.length} ${esc(t("itemsN"))}${openC?` · ${openC} ${esc(t("openN"))}`:""}</span></button>
+  <button class="tile t-green" data-v="update">${ART.clip}<span class="tt">${esc(t("update"))}</span><span class="d">${esc(t("updateSub"))}</span></button>
+  <button class="tile t-pink" data-v="cart">${ART.basket}<span class="tt">${esc(t("cart"))}</span><span class="d">${esc(t("cartSub"))}</span>${cartC?`<span class="n alert">${cartC}</span>`:""}</button></div>
+  ${u?`<button class="soon" data-v="cart">${ic("warning")}<span>${esc(t("runOut",{n:u}))}</span></button>`:""}
+  <div class="sec"><h2>${esc(isToday?t("today"):selDay.toLocaleDateString(lang+"-IN",{weekday:"long",day:"numeric",month:"short"}))}</h2><button class="link" data-v="calendar">${esc(t("seeAll"))}</button></div>
+  <div>${agenda(selDay)}</div>
+  ${B.demo?`<p class="note">${esc(t("demo"))}</p>`:""}`;
+}
+function vCalendar(){
+  const m=calMonth||new Date(selDay.getFullYear(),selDay.getMonth(),1),first=new Date(m.getFullYear(),m.getMonth(),1),pad=(first.getDay()+6)%7,len=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+  const dn=[...Array(7)].map((_,n)=>addDays(new Date(2024,0,1),n).toLocaleDateString(lang+"-IN",{weekday:"narrow"}));
+  let g=dn.map(x=>`<span class="dn">${esc(x)}</span>`).join("")+"<span></span>".repeat(pad);
+  for(let d=1;d<=len;d++){const x=new Date(m.getFullYear(),m.getMonth(),d),k=dkey(x),ev=dayEvents(x);
+    g+=`<button data-day-pick="${k}" class="${k===dkey(new Date())?"today":""}" aria-pressed="${k===dkey(selDay)}">${d}${ev.rem.length||ev.outs.length?`<span class="dot"></span>`:""}</button>`}
+  const rs=reminders().sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+  return`<div class="pagehead"><h2>${esc(t("calendar"))}</h2></div>
+  <div class="month"><div class="wk-h"><button data-mon="-1" aria-label="‹">${ic("b-caret-left")}</button><b>${esc(first.toLocaleDateString(lang+"-IN",{month:"long",year:"numeric"}))}</b><button data-mon="1" aria-label="›">${ic("b-caret-right")}</button></div><div class="mgrid">${g}</div></div>
+  <div class="sec"><h2>${esc(selDay.toLocaleDateString(lang+"-IN",{weekday:"long",day:"numeric",month:"short"}))}</h2></div><div>${agenda(selDay)}</div>
+  <div class="sec" style="margin-top:22px"><h2>${esc(t("remindersH"))}</h2></div>
+  ${rs.map(r=>`<button class="card" style="margin-bottom:10px" data-redit="${esc(r.id)}"><span class="ico t-peach">${ic("bell")}</span><span><b>${esc(titleOf(r))}</b><small>${esc(repText(r))}</small></span><span class="side">${ic("clock")}${esc(r.time||"")}</span></button>`).join("")||`<p class="hint">${esc(t("dayEmpty"))}</p>`}`;
+}
+function listHead(){
+  return`<div class="seg" role="group">${["kitchen","toilet"].map(k=>`<button data-page="${k}" aria-pressed="${page===k}">${esc(t(k))}</button>`).join("")}</div>
+  <input class="search" id="q" type="search" placeholder="${esc(t("search"))}" value="${esc(q)}" aria-label="${esc(t("search"))}">`;
+}
+function filtered(){const ql=q.trim().toLowerCase(),cats=PAGES[page];
+  return items().filter(i=>cats.includes(i.c)&&(!ql||(nmOf(i.n)+" "+enOf(i.n)).toLowerCase().includes(ql)))}
+function grouped(list,rowFn){let h="";for(const c of PAGES[page]){const g=list.filter(i=>i.c===c);if(!g.length)continue;h+=`<h2 class="cat">${esc(CATS[c][L()])}</h2>`+g.map(rowFn).join("")}return h||`<div class="empty">${esc(t("emptyS"))}</div>`}
+function leftText(i){const u=usage(i);if(!u||!u.ready||(have(i)+openN(i))===0)return"";return u.left<1?t("lastsToday"):t("lasts",{d:Math.round(u.left)})}
+function vPantry(){
+  const list=filtered(),fresh=items().every(i=>!i.since);
+  return`<div class="pagehead"><h2>${esc(t("pantry"))}</h2></div>${listHead()}
+  ${fresh?`<div class="banner">${esc(t("firstRun"))}<br><button class="pillbtn" data-v="update" data-count="1">${esc(t("countMode"))}</button></div>`:""}
+  ${grouped(list,i=>{const st=state(i),lt=leftText(i);return`<button class="row ${st}" data-edit="${esc(i.id)}">${icoOf(i)}
+    <span><span class="nm">${esc(nmOf(i.n))}</span>
+    <span class="meta">${lang!=="en"&&enOf(i.n)?esc(enOf(i.n))+" · ":""}${esc(packDesc(i))}${i.lb?" · "+esc(t("lastBought",{d:dateStr(i.lb)})):""}${lt?" · "+esc(lt):""}</span>
+    ${openN(i)||inCart(i)||!i.since?`<span>${openN(i)?`<span class="pill open">${openN(i)} ${esc(t("openedLbl"))}</span>`:""}${inCart(i)?`<span class="pill cart">${esc(t("inCart"))}</span>`:""}${!i.since?`<span class="meta"><i>${esc(t("notCounted"))}</i></span>`:""}</span>`:""}</span>
+    <span class="cnt"><span class="num">${have(i)}</span><small>${esc(t("unopened"))}</small></span></button>`})}`;
+}
+function vUpdate(){
+  const list=filtered();
+  let h=`<div class="pagehead"><h2>${esc(t("update"))}</h2><button class="btn sm${countMode?" pri":""}" id="countToggle">${ic("list-checks")}${esc(t(countMode?"countDone":"countMode"))}</button></div>${listHead()}`;
+  if(countMode)h+=`<div class="banner">${esc(t("countHint"))}</div>`;
+  return h+grouped(list,i=>{const st=state(i),nm=nmOf(i.n);
+    if(countMode)return`<div class="row ${st}">${icoOf(i)}<span><span class="nm">${esc(nm)}</span><span class="meta">${esc(packDesc(i))}</span></span><span></span>
+      <div class="counts"><div><span class="cap">${esc(t("unopened"))}</span><div class="step"><button data-ch="${esc(i.id)}" data-d="-1" aria-label="− ${esc(t("unopened"))} ${esc(nm)}">${ic("b-minus")}</button><output>${have(i)}</output><button data-ch="${esc(i.id)}" data-d="1" aria-label="+ ${esc(t("unopened"))} ${esc(nm)}">${ic("b-plus")}</button></div></div>
+      <div><span class="cap">${esc(t("openedLbl"))}</span><div class="step"><button data-co="${esc(i.id)}" data-d="-1" aria-label="− ${esc(t("openedLbl"))} ${esc(nm)}">${ic("b-minus")}</button><output>${openN(i)}</output><button data-co="${esc(i.id)}" data-d="1" aria-label="+ ${esc(t("openedLbl"))} ${esc(nm)}">${ic("b-plus")}</button></div></div></div></div>`;
+    return`<div class="row ${st}">${icoOf(i)}<span><span class="nm">${esc(nm)}</span>
+      <span class="meta"><b>${have(i)}</b> ${esc(t("unopened"))}${openN(i)?` · <b>${openN(i)}</b> ${esc(t("openedLbl"))}`:""}${i.by?` · ${esc(i.by)} ${esc(ago(i.at))}`:""}</span>${inCart(i)?`<span class="pill cart">${esc(t("inCart"))}</span>`:""}</span><span></span>
+      <div class="acts3"><button class="t-peach" data-act="open" data-id="${esc(i.id)}"${have(i)?"":" disabled"}>${ic("package")}${esc(t("openOne"))}</button>
+      <button class="t-pink" data-act="finish" data-id="${esc(i.id)}"${openN(i)?"":" disabled"}>${ic("trash")}${esc(t("usedUp"))}</button>
+      <button class="t-green" data-act="buy" data-id="${esc(i.id)}">${ic("b-plus")}${esc(t("boughtOne"))}</button></div></div>`});
+}
+function listText(){
+  const d=new Date().toLocaleDateString(lang==="en"?"en-IN":lang+"-IN",{day:"numeric",month:"long",year:"numeric"});
+  let s=`*${t("listHead")}* · ${home.name} · ${d}\n`;const n=items().filter(inCart);
+  for(const c of Object.keys(CATS)){const g=n.filter(i=>i.c===c);if(!g.length)continue;
+    s+=`\n*${CATS[c][L()]}*\n`+g.map(i=>`• ${nmOf(i.n)} — ${i.cart} × ${packDesc(i)}`).join("\n")+"\n"}
+  return s;
+}
+function vCart(){
+  const n=items().filter(inCart),soon=soonList();
+  let h=`<div class="pagehead"><h2>${esc(t("cart"))}</h2></div>`;
+  if(!n.length)h+=`<div class="empty">${ART.basket}<div class="tt">${esc(t("emptyCart"))}</div>${esc(t("emptyCart2"))}</div>`;
+  else{h+=`<p class="hint">${n.length} ${esc(t("itemsN"))} · ${esc(t("every",{d:cycle()}))}</p>`;
+    for(const c of Object.keys(CATS)){const g=n.filter(i=>i.c===c);if(!g.length)continue;
+      h+=`<h2 class="cat">${esc(CATS[c][L()])}</h2>`+g.map(i=>{const u=usage(i);return`<div class="oi">${icoOf(i)}<div><span class="nm">${esc(nmOf(i.n))}</span>
+        <span class="meta">${esc(packDesc(i))} · ${have(i)} ${esc(t("unopened"))}${openN(i)?`, ${openN(i)} ${esc(t("openedLbl"))}`:""}</span>${u&&u.ready?`<span class="pill sm" title="${esc(t("smartWhy",{d:u.days}))}">${ic("sparkle")}${esc(t("smart"))}</span>`:""}</div>
+        <div class="step"><button data-cdec="${esc(i.id)}" aria-label="−">${ic("b-minus")}</button><output>${i.cart}</output><button data-cinc="${esc(i.id)}" aria-label="+">${ic("b-plus")}</button></div>
+        <div class="line"><button class="btn sm ok" data-arr="${esc(i.id)}">${ic("b-check")}${esc(t("gotIt"))}</button><button class="btn sm" data-cdel="${esc(i.id)}">${ic("b-x")}${esc(t("remove"))}</button></div></div>`}).join("")}
+    h+=`<div class="acts"><a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(listText())}" target="_blank" rel="noopener">${ic("whatsapp-logo")}${esc(t("wa"))}</a>
+    <button class="btn" id="copyList">${ic("copy")}${esc(t("copy"))}</button><button class="btn pri" id="allArrived">${ic("b-check")}${esc(t("allArrived"))}</button></div>`}
+  if(soon.length){h+=`<h2 class="cat">${esc(t("suggested"))}</h2>`+soon.map(i=>{const lt=leftText(i);return`<div class="row ${state(i)}">${icoOf(i)}<span><span class="nm">${esc(nmOf(i.n))}</span>
+    <span class="meta">${have(i)} ${esc(t("unopened"))}${lt?" · "+esc(lt):""}</span></span><button class="btn sm" data-addcart="${esc(i.id)}">${ic("b-plus")}${esc(t("addCart"))}</button></div>`}).join("")}
+  const all=items(),ready=all.filter(i=>usage(i)?.ready).length;
+  if(ready<all.length&&all.some(i=>i.since))h+=`<p class="note">${esc(t("learnBanner",{r:ready,n:all.length}))}</p>`;
+  return h;
+}
+function describe(l){
+  const k=l.kind;
+  if(k==="open"||k==="buy")return`${esc(t("k_"+k))} <span style="color:var(--mute)">(${num(l.from)} → ${num(l.to)} ${esc(t("unopened"))})</span>`;
+  if(k==="finish")return esc(t("k_finish"));
+  if(k==="arrived")return`${esc(t("k_arrived"))} <b>+${num(l.to-l.from)}</b>`;
+  if(k==="count")return`${esc(t("k_count"))}: ${esc(t("unopened"))} ${num(l.from)} → ${num(l.to)}, ${esc(t("openedLbl"))} ${num(l.of)} → ${num(l.ot)}`;
+  if(k==="cartAdd"||k==="cartAuto")return`${esc(t("k_"+k))} <b>×${num(l.to)}</b>`;
+  if(["cartDel","undo","remDone","remAdd","photo"].includes(k))return esc(t("k_"+k));
+  return esc(t(k==="add"?"logAdd":k==="del"?"logDel":"logEdit"));
+}
+function vActivity(){
+  const people=[...new Set(logs.map(l=>l.byName).filter(Boolean))];
+  let h=`<div class="seg">${[["all",t("everyone")],...people.map(p=>[p,p])].map(([k,v])=>`<button data-who="${esc(k)}" aria-pressed="${who===k}">${esc(v)}</button>`).join("")}</div>`;
+  const list=logs.filter(l=>who==="all"||l.byName===who);
+  if(!list.length)return h+`<div class="empty">${esc(t("noActivity"))}</div>`;
+  let day="";
+  for(const l of list){
+    const d=l.at?new Date(l.at).toLocaleDateString(lang+"-IN",{weekday:"short",day:"numeric",month:"short"}):"";
+    if(d!==day){day=d;h+=`<div class="day">${esc(d)}</div>`}
+    const time=l.at?new Date(l.at).toLocaleTimeString(lang+"-IN",{hour:"numeric",minute:"2-digit"}):"";
+    h+=`<div class="ev"><div class="w"><b>${esc(l.byName)}</b> · ${esc(time)}</div><div><b>${esc(nmOf(l.iname))}</b>: ${describe(l)}</div></div>`;
+  }
+  return h;
+}
+function vSettings(){
+  const m=me(),own=isOwner(),url=location.origin+location.pathname;
+  const invite=t("inviteMsg",{url:url+"#join-"+home.code,code:fmtCode(home.code)});
+  return`<div class="set"><h2>${esc(t("yourName"))}</h2><form id="nameForm" novalidate><input class="field" id="myName" value="${esc(m.name)}" aria-label="${esc(t("yourName"))}">
+  <div class="acts"><button class="btn" type="submit">${esc(t("rename"))}</button></div></form></div>
+  ${own?`<div class="set"><h2>${esc(t("codeH"))}</h2><div class="code">${esc(fmtCode(home.code))}</div><p class="note">${esc(t("codeHelp"))}</p>
+  <div class="acts"><a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(invite)}" target="_blank" rel="noopener">${ic("whatsapp-logo")}${esc(t("sendCode"))}</a><button class="btn" id="changeCode">${ic("repeat")}${esc(t("changeCode"))}</button></div></div>
+  <div class="set"><h2>${esc(t("cycleH"))}</h2><select class="field" id="cycleSel">${[7,10,15,30].map(d=>`<option value="${d}"${cycle()===d?" selected":""}>${esc(t("every",{d}))}</option>`).join("")}</select></div>`:""}
+  <div class="set"><h2>${esc(t("membersH"))}</h2>${members.slice().sort((a,b)=>(a.role==="owner"?-1:0)-(b.role==="owner"?-1:0)).map(x=>`<div class="mem"><div><b>${esc(x.name)}</b>${x.uid===m.uid?` (${esc(t("you"))})`:""}${x.role==="owner"?` <span class="pill open">${esc(t("ownerTag"))}</span>`:""}</div>
+  ${own&&x.uid!==m.uid?`<button class="btn sm danger" data-rm="${esc(x.uid)}">${esc(t("remove"))}</button>`:""}</div>`).join("")}</div>
+  <div class="set"><h2>${esc(t("lang"))}</h2><select class="field" id="langSel">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}"${lang===k?" selected":""}>${v}</option>`).join("")}</select></div>
+  ${B.demo?`<p class="note">${esc(t("demo"))}</p>`:""}
+  <div class="acts"><button class="btn danger" id="logout">${esc(t("logout"))}</button></div>`;
+}
+function vMore(){return`<div class="pagehead"><h2>${esc(t("more"))}</h2></div><div class="seg">${["activity","settings"].map(k=>`<button data-more="${k}" aria-pressed="${moreTab===k}">${esc(t(k+"H"))}</button>`).join("")}</div>${moreTab==="activity"?vActivity():vSettings()}`}
+function render(){
+  headerBits();
+  let h;
+  if(screen==="app")h=!home?`<p class="hint">${esc(t("loading"))}</p>`:({home:vHome,pantry:vPantry,update:vUpdate,cart:vCart,more:vMore,calendar:vCalendar}[view]||vHome)();
+  else h=screen==="welcome"?vWelcome():screen==="owner"?vOwner():screen==="setup"?vSetup():screen==="join"?vJoin():screen==="removed"?vRemoved():`<p class="hint">${esc(t("loading"))}</p>`;
+  $("view").innerHTML=h;
+  const qi=$("q");if(qi&&render.focusQ){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}
+}
+
+// ===== Dialogs =====
+const sheet=$("sheet"),box=$("box");
+const close=()=>sheet.classList.remove("on");
+function ask(msg,fn){box.innerHTML=`<h2>${esc(msg)}</h2><div class="acts"><button class="btn pri" id="ok">${esc(t("yes"))}</button><button class="btn" id="cx">${esc(t("no"))}</button></div>`;
+  sheet.classList.add("on");$("ok").onclick=()=>{close();fn()};$("cx").onclick=close;$("ok").focus()}
+function langSheet(){box.innerHTML=`<h2>${esc(t("lang"))}</h2><div class="langlist" style="margin-top:12px">${Object.entries(LANGS).map(([k,v])=>`<button data-l="${k}" aria-pressed="${lang===k}">${v}${lang===k?ic("b-check"):""}</button>`).join("")}</div>`;sheet.classList.add("on")}
+function usageBlock(i){
+  const u=usage(i),d=new Date(),ks=[0,1,2].map(n=>{const x=new Date(d.getFullYear(),d.getMonth()-n,1);return[monthKey(x.getTime()),x.toLocaleDateString(lang+"-IN",{month:"short"})]});
+  const rows=ks.map(([k,lab])=>[lab,+(i.m?.[k])||0,+(i.b?.[k])||0]),mx=Math.max(...rows.flatMap(r=>[r[1],r[2]]),0);
+  let h=`<h2 style="margin-top:18px;font-size:18px">${esc(t("usageH"))}</h2>`;
+  if(i.lb)h+=`<p class="note">${esc(t("lastBought",{d:dateStr(i.lb)}))}</p>`;
+  if(!mx)return h+`<p class="note">${esc(u?t("learning",{d:u.tracked}):t("noUsage"))}</p>`;
+  const sug=u&&u.ready?Math.max(1,Math.round(u.month)):0,off=sug&&sug!==(+i.q||0);
+  h+=`<p class="note">${u&&u.ready?esc(t("usesPer",{x:num(+u.month.toFixed(1))+" × "+packName(i)}))+" · "+esc(t("smartWhy",{d:u.days})):esc(t("learning",{d:u?.tracked||0}))}</p>
+  ${off?`<button class="sug" data-adopt="${esc(i.id)}" data-val="${sug}">${esc(t("useThis",{x:sug}))}</button>`:""}<div class="hist">`;
+  for(const[lab,us,bo]of rows)h+=`<div>${esc(lab)}</div><div><div class="bar u" style="width:${us/mx*100}%"></div><div class="bar b" style="width:${bo/mx*100}%"></div></div><div class="hv">${num(us)} / ${num(bo)}</div>`;
+  return h+`</div><p class="note"><span class="key u"></span>${esc(t("opened"))} &nbsp; <span class="key b"></span>${esc(t("bought"))}</p>`}
+function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const S=240,c=document.createElement("canvas");c.width=c.height=S;const m=Math.min(img.width,img.height);
+  c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S,S);URL.revokeObjectURL(img.src);res(c.toDataURL("image/jpeg",.72))};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+function pickPhoto(id){const inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.style.display="none";document.body.appendChild(inp);
+  inp.onchange=async()=>{const f=inp.files[0];inp.remove();if(!f)return;try{const url=await shrink(f);photos[id]=url;editor(id);render();
+    await B.setPhoto(hid,id,url);save({},[logEntry({id,...home.items[id]},"photo",null,null)])}catch(e){toast(t("netErr"))}};inp.click()}
+function editor(id){
+  const it=id?{id,...home.items[id]}:null,defCat=it?it.c:PAGES[page][0];
+  box.innerHTML=`<h2>${esc(t(it?"edit":"newItem"))}</h2>
+  ${it?`<div class="phbox">${icoOf(it)}<div><div class="acts"><button class="btn sm pri" id="phAdd">${ic("tray-arrow-down")}${esc(t(photoOf(id)?"changePhoto":"addPhoto"))}</button>${photoOf(id)?`<button class="btn sm danger" id="phDel">${esc(t("removePhoto"))}</button>`:""}</div><p class="note">${esc(t("photoHint"))}</p></div></div>`:""}
+  <label for="fN">${esc(t("name"))}</label><input class="field" id="fN" value="${it?esc(nmOf(it.n)):""}">
+  <label for="fC">${esc(t("cat"))}</label><select class="field" id="fC">${Object.keys(CATS).map(k=>`<option value="${k}"${defCat===k?" selected":""}>${esc(CATS[k][L()])}</option>`).join("")}</select>
+  <div class="two"><div><label for="fP">${esc(t("packType"))}</label><select class="field" id="fP">${Object.keys(PACKS).map(k=>`<option value="${k}"${(it?it.pk:"pkt")===k?" selected":""}>${esc(PACKS[k][L()])}</option>`).join("")}</select></div>
+  <div><label for="fQ">${esc(t("needPacks"))}</label><input class="field" id="fQ" type="text" inputmode="numeric" value="${it?num(it.q):1}"></div></div>
+  <div class="two"><div><label for="fS">${esc(t("packSize"))}</label><input class="field" id="fS" type="text" inputmode="decimal" value="${it&&+it.ps?num(it.ps):""}"></div>
+  <div><label for="fU">${esc(t("unit"))}</label><select class="field" id="fU"><option value="">—</option>${Object.keys(SIZEU).map(k=>`<option value="${k}"${(it?it.su:"kg")===k?" selected":""}>${esc(SIZEU[k][L()])}</option>`).join("")}</select></div></div>
+  ${it?usageBlock(it):""}
+  <div class="acts"><button class="btn pri" id="fSave">${esc(t("save"))}</button>${it&&!inCart(it)?`<button class="btn" id="fCart">${ic("b-plus")}${esc(t("addCart"))}</button>`:""}<button class="btn" id="cx">${esc(t("no"))}</button>${it?`<button class="btn danger" id="fD">${ic("trash")}${esc(t("del"))}</button>`:""}</div>`;
+  sheet.classList.add("on");$("cx").onclick=close;if(!it)$("fN").focus();
+  $("fSave").onclick=()=>{
+    const name=$("fN").value.trim();if(!name){$("fN").focus();return}
+    const qv=Math.max(0,parseInt($("fQ").value)||0),c=$("fC").value,pk=$("fP").value,ps=Math.max(0,parseFloat($("fS").value)||0),su=$("fU").value,m=me(),now=Date.now();
+    if(it){
+      const b=`items.${id}`,up={[b+".c"]:c,[b+".pk"]:pk,[b+".ps"]:ps,[b+".su"]:su,[b+".q"]:qv,[b+".by"]:m.name,[b+".at"]:now};
+      let n=it.n;if(name!==nmOf(it.n)){if(typeof n==="string")n=name;else{n=n.slice();n[L()]=name}up[b+".n"]=n}
+      save(up,[logEntry({...it,n},"edit",it.q,qv)]);
+    }else{const nid="u"+now.toString(36)+Math.random().toString(36).slice(2,6);
+      save({[`items.${nid}`]:{c,pk,ps,su,q:qv,n:name,have:0,open:0,by:m.name,at:now,at0:now}},[logEntry({id:nid,n:name},"add",null,qv)])}
+    close();toast(t("saved"));
+  };
+  if(it&&$("fCart"))$("fCart").onclick=()=>{close();addToCart(id)};
+  if(it){$("phAdd").onclick=()=>pickPhoto(id);if($("phDel"))$("phDel").onclick=()=>{delete photos[id];B.setPhoto(hid,id,null).catch(()=>toast(t("netErr")));save({},[logEntry(it,"photo",null,null)]);editor(id);render()}}
+  if(it)$("fD").onclick=()=>ask(t("delQ"),()=>save({[`items.${id}`]:DEL},[logEntry(it,"del",have(it),null)]));
+}
+function remEditor(id,justSaved){
+  const r=id?{id,...home.reminders[id]}:null,sd=r?parseKey(r.start):selDay;
+  const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  box.innerHTML=`<h2>${esc(t(r?"remindersH":"newReminder"))}</h2>
+  <label for="rT">${esc(t("remTitle"))}</label><input class="field" id="rT" value="${r?esc(titleOf(r)):""}">
+  <div class="presets">${["p_order","p_count","p_bill"].map(k=>`<button data-preset="${k}">${esc(t(k))}</button>`).join("")}</div>
+  <div class="two"><div><label for="rD">${esc(t("remDate"))}</label><input class="field" id="rD" type="date" value="${iso(sd)}"></div>
+  <div><label for="rH">${esc(t("remTime"))}</label><input class="field" id="rH" type="time" value="${esc(r?.time||"10:00")}"></div></div>
+  <label for="rR">${esc(t("repeat"))}</label><select class="field" id="rR">${["none","daily","weekly","monthly","cycle"].map(k=>`<option value="${k}"${(r?.rep||"none")===k?" selected":""}>${esc(k==="cycle"?t("r_cycle",{d:cycle()}):t("r_"+k))}</option>`).join("")}</select>
+  ${r?`<p class="note" style="margin-top:16px">${justSaved?"<b>"+esc(t("saved"))+".</b> ":""}${esc(t("phoneAlert"))}</p><div class="acts" style="margin-top:8px"><a class="btn" href="${gcalUrl(r)}" target="_blank" rel="noopener">${ic("calendar-plus")}${esc(t("addGcal"))}</a><a class="btn" href="${icsUrl(r)}" download="reminder.ics">${ic("bell-ringing")}${esc(t("addIcs"))}</a></div>`:""}
+  <div class="acts"><button class="btn pri" id="rSave">${esc(t("save"))}</button><button class="btn" id="cx">${esc(t("no"))}</button>${r?`<button class="btn danger" id="rDel">${ic("trash")}${esc(t("del"))}</button>`:""}</div>`;
+  sheet.classList.add("on");$("cx").onclick=close;if(!r)$("rT").focus();
+  for(const p of box.querySelectorAll("[data-preset]"))p.onclick=()=>{$("rT").value=t(p.dataset.preset);$("rT").dataset.preset=p.dataset.preset};
+  $("rSave").onclick=()=>{
+    const title=$("rT").value.trim(),dv=$("rD").value,tm=$("rH").value||"10:00",rep=$("rR").value;if(!title||!dv){(!title?$("rT"):$("rD")).focus();return}
+    const pk=$("rT").dataset.preset,tval=pk&&title===t(pk)?["en","hi","mr","gu"].map(l=>T[l][pk]):(r&&title===titleOf(r)?r.t:title);
+    const start=dv.replace(/-/g,""),m=me(),now=Date.now(),rid=r?id:"r"+now.toString(36);
+    const obj={t:tval,start,time:tm,rep,by:m.name,at:now};
+    if(r)save(Object.fromEntries(Object.entries(obj).map(([k,v])=>[`reminders.${rid}.${k}`,v])),[]);
+    else save({[`reminders.${rid}`]:obj},[logEntry({id:rid,n:tval},"remAdd",null,null)]);
+    home.reminders={...(home.reminders||{}),[rid]:{...(home.reminders?.[rid]||{}),...obj}};
+    selDay=parseKey(start);remEditor(rid,true);render();
+  };
+  if(r)$("rDel").onclick=()=>ask(t("delQ"),()=>save({[`reminders.${id}`]:DEL},[]));
+}
+async function copy(txt){try{await navigator.clipboard.writeText(txt);toast(t("copied"))}catch(e){
+  box.innerHTML=`<h2>${esc(t("copy"))}</h2><textarea class="field" id="cpT" style="min-height:220px;font-size:14px">${esc(txt)}</textarea><div class="acts"><button class="btn pri" id="cx">${esc(t("done"))}</button></div>`;
+  sheet.classList.add("on");$("cpT").select();$("cx").onclick=close}}
+
+// ===== Events =====
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||(b.type==="submit"&&b.form)||b.id==="undoBtn"||b.dataset.preset)return;
+  const ds=b.dataset;
+  if(ds.l){lang=ds.l;ls.set("hgp-lang",lang);if(b.closest(".langlist"))close();render();return}
+  if(b.id==="langBtn"){langSheet();return}
+  if(b.id==="avatar"){view="more";moreTab="settings";render();window.scrollTo(0,0);return}
+  if(ds.go){formMsg="";if(ds.go==="welcome"&&location.hash)history.replaceState(null,"",location.pathname);screen=ds.go;render();return}
+  if(ds.auth){authMode=ds.auth;formMsg="";render();return}
+  if(ds.v){if(screen!=="app")return;close();flush();if(ds.count)countMode=true;else if(view!==ds.v)countMode=false;if(view!==ds.v)q="";if(ds.v==="calendar")calMonth=null;view=ds.v;render();window.scrollTo(0,0);return}
+  if(ds.more){close();view="more";moreTab=ds.more;render();window.scrollTo(0,0);return}
+  if(ds.wk){weekOff+=+ds.wk;render();return}
+  if(ds.mon){const m=calMonth||new Date(selDay.getFullYear(),selDay.getMonth(),1);calMonth=new Date(m.getFullYear(),m.getMonth()+ +ds.mon,1);render();return}
+  if(ds.dayPick){selDay=parseKey(ds.dayPick);render();return}
+  if(ds.rdone){const r=home.reminders?.[ds.rdone];if(!r)return;const k=ds.day,was=r.done?.[k];
+    r.done={...(r.done||{})};if(was)delete r.done[k];else r.done[k]=me().name;render();
+    save({[`reminders.${ds.rdone}.done.${k}`]:was?DEL:me().name},was?[]:[logEntry({id:ds.rdone,n:r.t},"remDone",null,null)]);return}
+  if(ds.redit){remEditor(ds.redit);return}
+  if(ds.newrem){remEditor(null);return}
+  if(ds.page){flush();page=ds.page;render();return}
+  if(ds.who){who=ds.who;render();return}
+  if(ds.edit){flush();editor(ds.edit);return}
+  if(ds.act){act(ds.id,ds.act);return}
+  if(ds.ch){setCount(ds.ch,"h",+ds.d);return}
+  if(ds.co){setCount(ds.co,"o",+ds.d);return}
+  if(ds.cinc||ds.cdec){const id=ds.cinc||ds.cdec,v=Math.max(1,(+home.items[id].cart||1)+(ds.cinc?1:-1));home.items[id].cart=v;render();save({[`items.${id}.cart`]:v},[]);return}
+  if(ds.cdel){const i={id:ds.cdel,...home.items[ds.cdel]};save({[`items.${i.id}.cart`]:DEL},[logEntry(i,"cartDel",i.cart,null)]);return}
+  if(ds.addcart){addToCart(ds.addcart);return}
+  if(ds.arr){arrive([ds.arr]);return}
+  if(ds.adopt){const it={id:ds.adopt,...home.items[ds.adopt]},v=+ds.val;close();
+    save({[`items.${it.id}.q`]:v,[`items.${it.id}.by`]:me().name,[`items.${it.id}.at`]:Date.now()},[logEntry(it,"edit",it.q,v)]);toast(t("saved"));return}
+  if(ds.rm){const x=members.find(m=>m.uid===ds.rm);ask(t("removeQ",{name:x?.name||""}),()=>B.removeMember(hid,ds.rm).catch(()=>toast(t("netErr"))));return}
+  if(b.id==="countToggle"){if(countMode)flush();countMode=!countMode;render();return}
+  if(b.id==="fab"){view==="pantry"?editor(null):remEditor(null);return}
+  if(b.id==="copyList"){copy(listText());return}
+  if(b.id==="allArrived"){ask(t("allArrivedQ"),()=>arrive(items().filter(inCart).map(i=>i.id)));return}
+  if(b.id==="changeCode"){ask(t("changeQ"),()=>B.changeCode(hid,home.code,genCode()).catch(()=>toast(t("netErr"))));return}
+  if(b.id==="logout"){ask(t("logoutQ"),async()=>{flush();stopWatching();ls.set("hgp-hid",null);hid=null;home=null;busy=true;try{await B.logout()}catch(e){}busy=false;screen="welcome";render()});return}
+  if(b.id==="forgot"){const em=$("em").value.trim();if(!em){formMsg=`<p class="err">${esc(t("needFields"))}</p>`;render();return}
+    B.reset(em).then(()=>{formMsg=`<p class="ok">${esc(t("resetSent"))}</p>`;render()},()=>{formMsg=`<p class="err">${esc(t("netErr"))}</p>`;render()});return}
+});
+document.addEventListener("submit",async e=>{
+  e.preventDefault();const f=e.target,btn=f.querySelector("[type=submit]");
+  const fail=err=>{busy=false;btn.disabled=false;formMsg=`<p class="err">${esc(err)}</p>`;const keep=[...f.querySelectorAll("input")].map(i=>[i.id,i.value]);render();for(const[id,v]of keep){const el=$(id);if(el)el.value=v}};
+  if(f.id==="nameForm"){const v=$("myName").value.trim();if(v){B.rename(hid,v).then(()=>toast(t("saved")),()=>toast(t("netErr")))}return}
+  btn.disabled=true;busy=true;formMsg="";
+  try{
+    if(f.id==="authForm"){const em=$("em").value.trim(),pw=$("pw").value;if(!em||!pw)return fail(t("needFields"));
+      if(authMode==="signup"){await B.signUp(em,pw);busy=false;screen="setup";render()}
+      else{await B.logIn(em,pw);const h=await B.myHome();busy=false;if(h)openHome(h);else{screen="setup";render()}}}
+    else if(f.id==="setupForm"){const hn=$("hn").value.trim(),yn=$("yn").value.trim();if(!hn||!yn)return fail(t("needFields"));
+      const h=await B.createHome(hn,yn,defaultItems(),genCode(),{reminders:defaultReminders(),cycle:30});busy=false;openHome(h)}
+    else if(f.id==="joinForm"){const c=normCode($("jc").value),n=$("jn").value.trim();if(!c||!n)return fail(t("needFields"));
+      const h=await B.join(c,n);busy=false;history.replaceState(null,"",location.pathname);openHome(h)}
+  }catch(err){fail(errText(err))}
+});
+document.addEventListener("change",e=>{
+  if(e.target.id==="cycleSel"){const v=+e.target.value;home.cycle=v;save({cycle:v},[]);render();return}
+  if(e.target.id==="langSel"){lang=e.target.value;ls.set("hgp-lang",lang);render()}
+});
+document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value;render.focusQ=true;render();render.focusQ=false}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+sheet.addEventListener("click",e=>{if(e.target===sheet)close()});
+
+// ===== Start =====
+try{B=FIREBASE_CONFIG?await firebaseBackend(FIREBASE_CONFIG):demoBackend()}catch(e){B=demoBackend()}
+B.onUser(u=>{user=u;route()});
+render();
+</script>
+</body>
+</html>
