@@ -1,0 +1,72 @@
+rules_version = '2';
+// Home Grocery Planner: who can read and change what.
+// Paste this into Firebase console → Firestore Database → Rules → Publish.
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function home(hid) { return /databases/$(db)/documents/households/$(hid); }
+    function memberDoc(hid) { return /databases/$(db)/documents/households/$(hid)/members/$(request.auth.uid); }
+    function isMember(hid) { return signedIn() && exists(memberDoc(hid)); }
+    function isOwner(hid) { return signedIn() && get(home(hid)).data.owner == request.auth.uid; }
+
+    // Owner account → which home it owns (so the owner can log in on a new phone).
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Family code → home. Anyone signed in can look up one exact code; nobody can list codes.
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && getAfter(home(request.resource.data.hid)).data.owner == request.auth.uid
+        && getAfter(home(request.resource.data.hid)).data.code == code;
+      allow delete: if signedIn() && get(home(resource.data.hid)).data.owner == request.auth.uid;
+    }
+
+    match /households/{hid} {
+      // Only email accounts (owners) can create a home, and only for themselves.
+      allow create: if signedIn()
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.resource.data.owner == request.auth.uid;
+      allow read: if isMember(hid);
+      // Owner can change anything; other members can only change the item list and reminders.
+      allow update: if isOwner(hid)
+        || (isMember(hid)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['items', 'reminders']));
+      allow delete: if isOwner(hid);
+
+      match /members/{uid} {
+        allow read: if isMember(hid);
+        // Join as yourself only: the owner while creating the home, or anyone holding the current code.
+        allow create: if signedIn() && uid == request.auth.uid && (
+          (request.resource.data.role == 'owner'
+             && getAfter(home(hid)).data.owner == request.auth.uid)
+          || (request.resource.data.role == 'member'
+             && request.resource.data.code == get(home(hid)).data.code));
+        // You can change your own name; you can't promote yourself.
+        allow update: if signedIn() && uid == request.auth.uid
+          && request.resource.data.role == resource.data.role;
+        // Owner removes people; anyone can leave.
+        allow delete: if isOwner(hid) || (signedIn() && uid == request.auth.uid);
+      }
+
+      // Item photos (small, about 15 KB each): everyone in the home can see and change them.
+      match /photos/{id} {
+        allow read: if isMember(hid);
+        allow write: if isMember(hid) && (request.resource == null || request.resource.data.d.size() < 200000);
+      }
+
+      // Activity log: members add entries signed with their own id and current name; nobody edits or deletes them.
+      match /log/{id} {
+        allow read: if isMember(hid);
+        allow create: if isMember(hid)
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.byName == get(memberDoc(hid)).data.name
+          && request.resource.data.at == request.time;
+        allow update, delete: if false;
+      }
+    }
+  }
+}
