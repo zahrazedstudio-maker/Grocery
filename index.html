@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Home Grocery Planner</title>
 <meta name="theme-color" content="#f7f2ef">
+<meta name="color-scheme" content="light only">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -21,7 +22,7 @@
    PICTURE: glossy flat illustrations (bell, jar, clipboard, basket) on pastel cards; Phosphor duotone icons in pastel squares.
    COLOUR and TYPE: off-white #f7f2ef, white cards, peach/green/pink/lilac/yellow/sky tints, orange #f26b1d accent, deep brown #5b2a0e buttons. Urbanist with Mukta and Hind Vadodara for Indian scripts.
    LAYOUT: single column up to 560px, generous radius (20-28px), floating bottom bar, brown round + button. */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
 --bg:light-dark(#f7f2ef,#18130f);--card:light-dark(#ffffff,#241d18);--ink:light-dark(#221913,#f6ece4);--mute:light-dark(#8b7d74,#b3a397);
 --line:light-dark(#efe5df,#382d25);--brown:light-dark(#5b2a0e,#f3a06b);--onBrown:light-dark(#ffffff,#1b120c);--orange:#f26b1d;
 --peach:light-dark(#fdd8bf,#4a2c1c);--peachInk:light-dark(#c2501a,#ffb68a);
@@ -32,7 +33,7 @@
 --sky:light-dark(#dbedf8,#1f3140);--skyInk:light-dark(#2f7aa8,#8cc6ea);
 --red:light-dark(#c2361b,#ff8a72);--redBg:light-dark(#fde3dc,#40201a);
 --shadow:0 1px 2px rgba(60,30,10,.04),0 6px 20px rgba(60,30,10,.06)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Urbanist","Mukta","Hind Vadodara",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,.tt{font-family:"Urbanist","Mukta","Hind Vadodara",sans-serif;letter-spacing:-.01em}
@@ -189,11 +190,48 @@ nav button[aria-selected=true]{background:var(--peach);color:var(--ink)}
 .box{width:100%;max-width:560px;background:var(--card);border-radius:28px 28px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
 @media(min-width:620px){.sheet{align-items:center;padding:16px}.box{border-radius:28px}}
 .box h2{margin:0 0 4px;font-size:22px;font-weight:700}
+.dlg-h{position:sticky;top:-22px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-22px -20px 12px;padding:14px 14px 12px 20px;background:var(--card);border-bottom:1px solid var(--line);border-radius:28px 28px 0 0}
+.dlg-h h2{margin:0;font-size:20px;line-height:1.25}
+.x{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 12px;border-radius:22px;border:0;background:var(--bg);font-weight:700;font-size:15px}
+.x .ic{width:18px;height:18px}
+.cf-item{display:flex;align-items:center;gap:14px;margin:6px 0 14px}.cf-item b{display:block;font-size:18px}.cf-item small{color:var(--mute);font-size:14px}
+.cf-rows{background:var(--bg);border-radius:18px;padding:6px 16px}
+.cf-rows div{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}
+.cf-rows div:last-child{border-bottom:0}.cf-rows b{font-size:20px;white-space:nowrap}.cf-rows .arr{color:var(--orange)}
+.cf-note{display:flex;gap:8px;align-items:flex-start;background:var(--peach);border-radius:14px;padding:10px 14px;font-weight:700;margin:12px 0 0}.cf-note .ic{color:var(--peachInk);margin-top:2px}
+.cf-list{display:grid;gap:8px;max-height:46vh;overflow:auto}
+.cf-li{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:16px;padding:8px 12px}.cf-li .ico{width:44px;height:44px}.cf-li>div>b{display:block}.cf-li small b{color:var(--ink)}.cf-li small{color:var(--mute);font-size:14px}
+.cf-acts{flex-direction:column}.cf-acts .btn{width:100%;min-height:54px;font-size:17px}
+/* statement pages */
+.pg-wrap{margin-top:6px}.pg-scale{overflow:hidden;margin-bottom:14px;border-radius:12px;box-shadow:var(--shadow);background:#fff}
+.pg{width:794px;height:1123px;background:#fff;color:#221913;padding:52px 56px 70px;position:relative;font:500 14px/1.45 "Urbanist","Mukta","Hind Vadodara",sans-serif;overflow:hidden;transform-origin:top left}
+.pg-host{position:fixed;left:-10000px;top:0}
+.pg-h{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding:22px 26px;border-radius:22px;background:#fdd8bf;margin-bottom:20px}
+.pg-brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px}.pg-brand svg{width:28px;height:28px}
+.pg h1{margin:6px 0 2px;font-size:28px;line-height:1.15;font-weight:800}.pg-h p{margin:0;font-size:15px}
+.pg-meta{font-size:12px;text-align:right;max-width:210px;opacity:.85}
+.pg-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:8px}.pg-tiles div{background:#f7f2ef;border-radius:16px;padding:12px 16px}
+.pg-tiles b{display:block;font-size:28px;line-height:1.1;font-weight:800}.pg-tiles span{font-size:12px;color:#8b7d74;font-weight:700}
+.pg h2{font-size:17px;margin:18px 0 8px;font-weight:800}
+.pg-t{width:100%;border-collapse:collapse}
+.pg-t th{font-size:11px;text-align:left;color:#8b7d74;font-weight:800;padding:6px 8px;border-bottom:1.5px solid #e9dfd8}
+.pg-t td{padding:4px 8px;border-bottom:1px solid #f1e9e3;vertical-align:middle;height:33px}
+.pg-t .n{text-align:right;white-space:nowrap}
+.pg-t tr.cat td{background:#f7f2ef;font-weight:800;font-size:12px;height:26px}
+.pg-t tr.tot td{font-weight:800;border-top:2px solid #221913;border-bottom:0}
+.pg-pic{display:inline-block;width:24px;height:24px;vertical-align:middle;margin-right:8px}.pg-pic svg,.pg-pic img{width:24px;height:24px;border-radius:6px;object-fit:cover}
+.pg-top>div{display:grid;grid-template-columns:28px 1.5fr 2fr 110px;gap:10px;align-items:center;padding:4px 0}
+.pg-top b{text-align:right}.pg-top .bar{height:10px;background:#f3ebe4;border-radius:5px;overflow:hidden}.pg-top .bar i{display:block;height:100%;background:#f26b1d;border-radius:5px}
+.pg-t .bars{width:190px}.bars i{display:block;height:6px;border-radius:3px;margin:2px 0;min-width:1px}.bars .u{background:#f26b1d}.bars .b{background:#8fbf45}
+.pg-key{display:flex;gap:16px;font-size:11px;color:#8b7d74;margin-top:6px}.pg-key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.pg-f{position:absolute;left:56px;right:56px;bottom:26px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;font-size:11px;color:#8b7d74}
+.pg-empty{margin-top:60px;text-align:center;font-size:18px;color:#8b7d74}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .presets button{min-height:36px;padding:4px 12px;border-radius:18px;border:0;background:var(--bg);font-size:14px;font-weight:600}
 .toast{position:fixed;left:50%;bottom:calc(178px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,520px);display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--ink);color:var(--bg);padding:10px 10px 10px 18px;border-radius:20px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
 .toast.on{opacity:1;pointer-events:auto}
+.sheet.on~.toast{opacity:0;pointer-events:none}
 .toast button{flex:none;min-height:40px;padding:4px 14px;border-radius:14px;border:0;background:var(--orange);color:#fff;font-weight:800}
 .toast button[hidden]{display:none}
 .note{font-size:14px;color:var(--mute);margin:8px 0 0}
@@ -401,6 +439,17 @@ hi:{installH:"इसे ऐप की तरह इस्तेमाल कर�
 mr:{installH:"हे ॅपसारखे वापरा",installP:"हे फोनवर इंस्टॉल करा. ते स्वतःच्या आयकॉनवरून पूर्ण स्क्रीनवर उघडेल, ब्राउझरशिवाय.",installBtn:"ॅप इंस्टॉल करा",iosSteps:"iPhone वर: Safari मध्ये Share बटण दाबा, मग “Add to Home Screen” निवडा.",androidSteps:"इंस्टॉल बटण दिसत नसेल तर: ब्राउझरचा मेनू (⋮) उघडा आणि “Install app” किंवा “Add to Home screen” दाबा.",later:"नंतर"},
 gu:{installH:"તેને ઍપની જેમ વાપરો",installP:"તેને ફોન પર ઇન્સ્ટોલ કરો. તે પોતાના આઇકનથી આખી સ્ક્રીન પર ખુલશે, બ્રાઉઝર વગર.",installBtn:"ઍપ ઇન્સ્ટોલ કરો",iosSteps:"iPhone પર: Safari માં Share બટન દબાવો, પછી “Add to Home Screen” પસંદ કરો.",androidSteps:"જો ઇન્સ્ટોલ બટન ન દેખાય તો: બ્રાઉઝરનું મેનૂ (⋮) ખોલો અને “Install app” અથવા “Add to Home screen” દબાવો.",later:"પછી"}};
 for(const l in T5)Object.assign(T[l],T5[l]);
+const T6={
+en:{close:"Close",qty:"Quantity",noChanges:"No changes made.",cfOpenH:"Opened a packet of {item}?",cfFinishH:"Finished an open packet of {item}?",cfBuyH:"Add 1 {pack} of {item} to the pantry?",cfArriveH:"Has {item} arrived?",cfArriveAllH:"Did all of these arrive?",cfCartAddH:"Add {item} to the cart?",cfCartDelH:"Remove {item} from the cart?",cfLastNote:"This is the last one. It will be added to the cart.",cfCountH:"Save these counts?",cfDiscard:"Discard changes",cfKeep:"Keep counting",cfRemDoneH:"Mark “{r}” as done?",cfRemUndoH:"Mark “{r}” as not done?",cfAdoptH:"Change {item} to {x} a month?",cfCycleH:"Order every {d} days?",cfPhotoDelH:"Remove this photo?",yesOpened:"Yes, opened",yesFinished:"Yes, finished",yesAdd:"Yes, add",yesArrived:"Yes, arrived",yesRemove:"Yes, remove",yesSave:"Yes, save",
+reportsH:"Reports",stmtH:"Consumption statement",monthly:"Monthly",yearly:"Yearly",download:"Download PDF",share:"Share",making:"Making the PDF…",stmtFor:"Statement for {p}",generated:"Generated on {d} by {name}",sumUsed:"Packets used",sumBought:"Packets bought",sumItems:"Items used",topUsed:"Most used",colItem:"Item",colPack:"Pack",colUsed:"Used",colBought:"Bought",colAmount:"Approx. used",colMonth:"Month",byMonth:"Month by month",total:"Total",stmtNote:"Counted from “Opened one” (used) and “Bought one” / “Arrived” (bought) in the app. Anything not marked in the app isn’t included.",noData:"Nothing was recorded for this period.",pdfFail:"Couldn't make the PDF. Check the internet and try again.",pdfNote:"The PDF is saved to your phone's Downloads. Use Share to send it on WhatsApp or email.",pageOf:"Page {a} of {b}",period:"Period"},
+hi:{close:"बंद करें",qty:"मात्रा",noChanges:"कोई बदलाव नहीं किया।",cfOpenH:"{item} का एक पैकेट खोला?",cfFinishH:"{item} का खुला पैकेट ख़त्म हुआ?",cfBuyH:"{item} का 1 {pack} घर के सामान में जोड़ें?",cfArriveH:"क्या {item} आ गया?",cfArriveAllH:"क्या यह सब आ गया?",cfCartAddH:"{item} को लिस्ट में जोड़ें?",cfCartDelH:"{item} को लिस्ट से हटाएँ?",cfLastNote:"यह आख़िरी है। इसे मंगाने की लिस्ट में जोड़ दिया जाएगा।",cfCountH:"यह गिनती सेव करें?",cfDiscard:"बदलाव हटाएँ",cfKeep:"गिनती जारी रखें",cfRemDoneH:"“{r}” पूरा हुआ?",cfRemUndoH:"“{r}” को अधूरा करें?",cfAdoptH:"{item} महीने में {x} करें?",cfCycleH:"हर {d} दिन में ऑर्डर करें?",cfPhotoDelH:"यह फ़ोटो हटाएँ?",yesOpened:"हाँ, खोला",yesFinished:"हाँ, ख़त्म हुआ",yesAdd:"हाँ, जोड़ें",yesArrived:"हाँ, आ गया",yesRemove:"हाँ, हटाएँ",yesSave:"हाँ, सेव करें",
+reportsH:"रिपोर्ट",stmtH:"खपत का विवरण",monthly:"महीने का",yearly:"साल का",download:"PDF डाउनलोड करें",share:"शेयर करें",making:"PDF बन रहा है…",stmtFor:"{p} का विवरण",generated:"{d} को {name} ने बनाया",sumUsed:"इस्तेमाल हुए पैकेट",sumBought:"ख़रीदे गए पैकेट",sumItems:"इस्तेमाल हुए सामान",topUsed:"सबसे ज़्यादा इस्तेमाल",colItem:"सामान",colPack:"पैकेट",colUsed:"इस्तेमाल",colBought:"ख़रीदा",colAmount:"लगभग खपत",colMonth:"महीना",byMonth:"महीने के हिसाब से",total:"कुल",stmtNote:"ऐप में “एक खोला” (इस्तेमाल) और “एक ख़रीदा” / “आ गया” (ख़रीद) से गिना गया। जो ऐप में दर्ज नहीं हुआ, वह शामिल नहीं है।",noData:"इस अवधि में कुछ दर्ज नहीं हुआ।",pdfFail:"PDF नहीं बन पाया। इंटरनेट देखकर फिर कोशिश करें।",pdfNote:"PDF आपके फ़ोन के Downloads में सेव होगा। WhatsApp या ईमेल पर भेजने के लिए शेयर दबाएँ।",pageOf:"पेज {a} / {b}",period:"अवधि"},
+mr:{close:"बंद करा",qty:"संख्या",noChanges:"कोणताही बदल केला नाही.",cfOpenH:"{item} चे एक पाकीट उघडले?",cfFinishH:"{item} चे उघडलेले पाकीट संपले?",cfBuyH:"{item} चे 1 {pack} घरातील सामानात जोडायचे?",cfArriveH:"{item} आले का?",cfArriveAllH:"हे सर्व आले का?",cfCartAddH:"{item} यादीत जोडायचे?",cfCartDelH:"{item} यादीतून काढायचे?",cfLastNote:"हे शेवटचे आहे. ते मागवायच्या यादीत जोडले जाईल.",cfCountH:"ही मोजणी सेव्ह करायची?",cfDiscard:"बदल काढून टाका",cfKeep:"मोजणी चालू ठेवा",cfRemDoneH:"“{r}” पूर्ण झाले?",cfRemUndoH:"“{r}” अपूर्ण करायचे?",cfAdoptH:"{item} महिन्याला {x} करायचे?",cfCycleH:"दर {d} दिवसांनी ऑर्डर करायची?",cfPhotoDelH:"हा फोटो काढायचा?",yesOpened:"हो, उघडले",yesFinished:"हो, संपले",yesAdd:"हो, जोडा",yesArrived:"हो, आले",yesRemove:"हो, काढा",yesSave:"हो, सेव्ह करा",
+reportsH:"अहवाल",stmtH:"वापराचे विवरण",monthly:"मासिक",yearly:"वार्षिक",download:"PDF डाउनलोड करा",share:"शेअर करा",making:"PDF तयार होत आहे…",stmtFor:"{p} चे विवरण",generated:"{d} रोजी {name} यांनी तयार केले",sumUsed:"वापरलेली पाकिटे",sumBought:"आणलेली पाकिटे",sumItems:"वापरलेल्या वस्तू",topUsed:"सर्वाधिक वापर",colItem:"वस्तू",colPack:"पाकीट",colUsed:"वापर",colBought:"आणले",colAmount:"अंदाजे वापर",colMonth:"महिना",byMonth:"महिन्यानुसार",total:"एकूण",stmtNote:"ॅपमधील “एक उघडले” (वापर) आणि “एक आणले” / “आले” (खरेदी) यावरून मोजले. ॅपमध्ये नोंद न झालेले यात नाही.",noData:"या कालावधीत काहीही नोंदले गेले नाही.",pdfFail:"PDF तयार होऊ शकले नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा.",pdfNote:"PDF तुमच्या फोनच्या Downloads मध्ये सेव्ह होईल. WhatsApp किंवा ईमेलवर पाठवण्यासाठी शेअर दाबा.",pageOf:"पान {a} / {b}",period:"कालावधी"},
+gu:{close:"બંધ કરો",qty:"સંખ્યા",noChanges:"કોઈ ફેરફાર કર્યો નથી.",cfOpenH:"{item} નું એક પેકેટ ખોલ્યું?",cfFinishH:"{item} નું ખુલ્લું પેકેટ ખલાસ થયું?",cfBuyH:"{item} નું 1 {pack} ઘરના સામાનમાં ઉમેરવું?",cfArriveH:"શું {item} આવી ગયું?",cfArriveAllH:"શું આ બધું આવી ગયું?",cfCartAddH:"{item} યાદીમાં ઉમેરવું?",cfCartDelH:"{item} યાદીમાંથી કાઢવું?",cfLastNote:"આ છેલ્લું છે. તે મંગાવવાની યાદીમાં ઉમેરાશે.",cfCountH:"આ ગણતરી સેવ કરવી?",cfDiscard:"ફેરફાર કાઢી નાખો",cfKeep:"ગણતરી ચાલુ રાખો",cfRemDoneH:"“{r}” પૂરું થયું?",cfRemUndoH:"“{r}” અધૂરું કરવું?",cfAdoptH:"{item} મહિને {x} કરવું?",cfCycleH:"દર {d} દિવસે ઓર્ડર કરવો?",cfPhotoDelH:"આ ફોટો કાઢવો?",yesOpened:"હા, ખોલ્યું",yesFinished:"હા, ખલાસ થયું",yesAdd:"હા, ઉમેરો",yesArrived:"હા, આવી ગયું",yesRemove:"હા, કાઢો",yesSave:"હા, સેવ કરો",
+reportsH:"રિપોર્ટ",stmtH:"વપરાશનું સ્ટેટમેન્ટ",monthly:"માસિક",yearly:"વાર્ષિક",download:"PDF ડાઉનલોડ કરો",share:"શેર કરો",making:"PDF બની રહી છે…",stmtFor:"{p} નું સ્ટેટમેન્ટ",generated:"{d} એ {name} દ્વારા બનાવ્યું",sumUsed:"વપરાયેલા પેકેટ",sumBought:"ખરીદેલા પેકેટ",sumItems:"વપરાયેલી વસ્તુઓ",topUsed:"સૌથી વધુ વપરાશ",colItem:"વસ્તુ",colPack:"પેકેટ",colUsed:"વપરાયું",colBought:"ખરીદ્યું",colAmount:"અંદાજિત વપરાશ",colMonth:"મહિનો",byMonth:"મહિના પ્રમાણે",total:"કુલ",stmtNote:"ઍપમાં “એક ખોલ્યું” (વપરાશ) અને “એક ખરીદ્યું” / “આવ્યું” (ખરીદી) પરથી ગણ્યું. ઍપમાં નોંધાયું ન હોય તે શામેલ નથી.",noData:"આ સમયગાળામાં કંઈ નોંધાયું નથી.",pdfFail:"PDF બની શકી નહીં. ઇન્ટરનેટ તપાસીને ફરી પ્રયત્ન કરો.",pdfNote:"PDF તમારા ફોનના Downloads માં સેવ થશે. WhatsApp કે ઈમેલ પર મોકલવા માટે શેર દબાવો.",pageOf:"પેજ {a} / {b}",period:"સમયગાળો"}};
+for(const l in T6)Object.assign(T[l],T6[l]);
+
 
 
 
@@ -686,7 +735,9 @@ const errText=e=>{const c=e?.code||e?.message||"";
 // ===== Sessions =====
 function stopWatching(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[]}
 function openHome(id){
-  stopWatching();hid=id;ls.set("hgp-hid",id);home=null;members=[];logs=[];photos={};screen="app";view="home";render();
+  stopWatching();hid=id;ls.set("hgp-hid",id);home=null;members=[];logs=[];photos={};screen="app";view="home";
+  const sp=ls.get("hgp-pend");if(sp&&sp.hid===id&&sp.p){Object.assign(pend,sp.p);view="update";countMode=true}
+  render();
   unsubs.push(B.watchHome(id,h=>{home=h;for(const[k,p]of Object.entries(pend))if(home.items?.[k]){home.items[k].have=p.h;home.items[k].open=p.o}soft()},e=>{if(String(e?.code).includes("permission")){stopWatching();ls.set("hgp-hid",null);hid=null;screen="removed";render()}}));
   unsubs.push(B.watchMembers(id,m=>{members=m;soft()}));
   unsubs.push(B.watchLog(id,l=>{logs=l;soft()}));
@@ -724,6 +775,13 @@ function act(id,kind){
   save(up,lg);
   toast(msg,()=>save(undoUp,[logEntry(i,"undo",null,null)]));
 }
+function confirmAct(id,kind){
+  const i={id,...home.items[id]},h=have(i),o=openN(i),nm=nmOf(i.n);
+  if(kind==="open"){if(h<=0)return;confirmBox({title:t("cfOpenH",{item:nm}),i,rows:[[t("unopened"),h,h-1],[t("openedLbl"),o,o+1]],note:h-1===0&&!inCart(i)?t("cfLastNote"):"",yes:t("yesOpened")},()=>act(id,kind))}
+  else if(kind==="finish"){if(o<=0)return;confirmBox({title:t("cfFinishH",{item:nm}),i,rows:[[t("openedLbl"),o,o-1]],note:h===0&&o-1===0&&!inCart(i)?t("cfLastNote"):"",yes:t("yesFinished")},()=>act(id,kind))}
+  else if(kind==="buy")confirmBox({title:t("cfBuyH",{item:nm,pack:packName(i)}),i,rows:[[t("unopened"),h,h+1]],yes:t("yesAdd")},()=>act(id,kind));
+}
+function confirmCartAdd(id){const i={id,...home.items[id]};confirmBox({title:t("cfCartAddH",{item:nmOf(i.n)}),i,rows:[[t("qty"),`${cartQty(i)} × ${packName(i)}`]],yes:t("yesAdd")},()=>addToCart(id))}
 function addToCart(id,auto){const i={id,...home.items[id]},qn=cartQty(i);save({[`items.${id}.cart`]:qn},[logEntry(i,"cartAdd",null,qn)]);toast(t("saved"))}
 function arrive(ids){
   const up={},lg=[],now=Date.now(),key=monthKey(now),m=me();
@@ -732,13 +790,26 @@ function arrive(ids){
     if(!i.since)up[b+".since"]=now;lg.push(logEntry(i,"arrived",have(i),have(i)+n))}
   if(lg.length){save(up,lg);toast(t("done"))}
 }
-// Counting mode: set exact numbers; not usage. Saved 1.2s after the last tap, as one log line per item.
+// Counting mode: set exact numbers; not usage. Nothing is saved until you confirm the summary.
 const pend={};let ptimer=null;
+const savePend=()=>ls.set("hgp-pend",Object.keys(pend).length?{hid,p:pend}:null);
+const hasPend=()=>Object.values(pend).some(p=>p.h!==p.h0||p.o!==p.o0);
 function setCount(id,field,delta){
   const it=home.items[id];if(!it)return;
   if(!(id in pend))pend[id]={h0:have(it),o0:openN(it),h:have(it),o:openN(it)};
   const p=pend[id];if(field==="h")p.h=Math.max(0,p.h+delta);else p.o=Math.max(0,p.o+delta);
-  it.have=p.h;it.open=p.o;clearTimeout(ptimer);ptimer=setTimeout(flush,1200);render();
+  it.have=p.h;it.open=p.o;savePend();render();
+}
+function discardCount(){for(const[id,p]of Object.entries(pend)){const it=home?.items?.[id];if(it){it.have=p.h0;it.open=p.o0}delete pend[id]}savePend()}
+function countDialog(after){
+  const ch=Object.entries(pend).filter(([,p])=>p.h!==p.h0||p.o!==p.o0);
+  if(!ch.length){discardCount();after&&after();return}
+  box.innerHTML=`${dlgHead(t("cfCountH"))}<div class="cf-list">${ch.map(([id,p])=>{const i={id,...home.items[id]};return`<div class="cf-li">${icoOf(i)}<div><b>${esc(nmOf(i.n))}</b><small>${esc(t("unopened"))} ${p.h0} → <b>${p.h}</b>${p.o!==p.o0?` · ${esc(t("openedLbl"))} ${p.o0} → <b>${p.o}</b>`:""}</small></div></div>`}).join("")}</div>
+  <div class="acts cf-acts"><button class="btn pri" id="ok">${esc(t("yesSave"))}</button><button class="btn" id="keep">${esc(t("cfKeep"))}</button><button class="btn danger" id="disc">${esc(t("cfDiscard"))}</button></div>`;
+  sheet.classList.add("on");
+  $("ok").onclick=()=>{close();flush();toast(t("saved"));after&&after();render()};
+  $("keep").onclick=close;
+  $("disc").onclick=()=>{close();discardCount();after&&after();render()};
 }
 function flush(){
   clearTimeout(ptimer);const up={},lg=[],m=me(),now=Date.now();
@@ -746,9 +817,8 @@ function flush(){
     Object.assign(up,{[b+".have"]:p.h,[b+".open"]:p.o,[b+".by"]:m.name,[b+".at"]:now});if(!it.since)up[b+".since"]=now;
     if(p.h>0&&it.cart&&it.ca==="auto"){} // leave cart alone; people decide
     lg.push(logEntry({id,...it},"count",p.h0,p.h,{of:p.o0,ot:p.o}))}
-  if(lg.length)save(up,lg);
+  savePend();if(lg.length)save(up,lg);
 }
-document.addEventListener("visibilitychange",()=>{if(document.hidden)flush()});
 
 // ===== Pictures (own illustrations) and icons =====
 const ic=(n,cls="")=>`<svg class="ic ${cls}" aria-hidden="true"><use href="#${n.startsWith("b-")?n:"i-"+n}"/></svg>`;
@@ -1012,22 +1082,105 @@ function vSettings(){
   ${B.demo?`<p class="note">${esc(t("demo"))}</p>`:""}
   <div class="acts"><button class="btn danger" id="logout">${esc(t("logout"))}</button></div>`;
 }
-function vMore(){return`<div class="pagehead"><h2>${esc(t("more"))}</h2></div><div class="seg">${["activity","settings"].map(k=>`<button data-more="${k}" aria-pressed="${moreTab===k}">${esc(t(k+"H"))}</button>`).join("")}</div>${moreTab==="activity"?vActivity():vSettings()}`}
+// ===== Reports: monthly / yearly consumption statement, as a PDF =====
+let rMode="month",rKey=null;
+function periodKeys(){const ks=new Set([monthKey(Date.now())]);for(const i of items())for(const o of[i.m,i.b])for(const k in(o||{}))if(/^m\d{6}$/.test(k))ks.add(k);return[...ks].sort().reverse()}
+const monthLabel=(k,long)=>new Date(+k.slice(1,5),+k.slice(5,7)-1,1).toLocaleDateString(lang+"-IN",{month:long?"long":"short",year:"numeric"});
+const periodLabel=()=>rMode==="month"?monthLabel(rKey,true):rKey;
+function stmtData(){
+  const months=rMode==="month"?[rKey]:Array.from({length:12},(_,n)=>"m"+rKey+String(n+1).padStart(2,"0"));
+  const rows=items().map(i=>{let u=0,b=0;for(const k of months){u+=+(i.m?.[k])||0;b+=+(i.b?.[k])||0}return{i,u,b}}).filter(x=>x.u||x.b);
+  const perMonth=months.map(k=>({k,u:items().reduce((s,i)=>s+(+(i.m?.[k])||0),0),b:items().reduce((s,i)=>s+(+(i.b?.[k])||0),0)}));
+  return{rows,perMonth,used:rows.reduce((s,x)=>s+x.u,0),bought:rows.reduce((s,x)=>s+x.b,0)};
+}
+function amountOf(i,n){if(!+i.ps||!SIZEU[i.su])return`${num(n)} × ${packName(i)}`;let v=n*i.ps,u=i.su;if(u==="g"&&v>=1000){v/=1000;u="kg"}if(u==="ml"&&v>=1000){v/=1000;u="L"}return`${num(+v.toFixed(2))} ${SIZEU[u][L()]}`}
+function stmtPages(){
+  const d=stmtData(),today=new Date().toLocaleDateString(lang+"-IN",{day:"numeric",month:"long",year:"numeric"});
+  const head=`<div class="pg-h"><div><div class="pg-brand">${ART.basket}<span>${esc(t("title"))}</span></div><h1>${esc(t("stmtH"))}</h1><p><b>${esc(home.name)}</b> · ${esc(t("stmtFor",{p:periodLabel()}))}</p></div><div class="pg-meta">${esc(t("generated",{d:today,name:me().name||""}))}</div></div>`;
+  if(!d.rows.length)return[head+`<p class="pg-empty">${esc(t("noData"))}</p>`];
+  let first=head+`<div class="pg-tiles"><div><b>${num(d.used)}</b><span>${esc(t("sumUsed"))}</span></div><div><b>${num(d.bought)}</b><span>${esc(t("sumBought"))}</span></div><div><b>${d.rows.filter(x=>x.u).length}</b><span>${esc(t("sumItems"))}</span></div></div>`;
+  let room;
+  if(rMode==="year"){const mx=Math.max(1,...d.perMonth.map(m=>Math.max(m.u,m.b)));
+    first+=`<h2>${esc(t("byMonth"))}</h2><table class="pg-t"><thead><tr><th>${esc(t("colMonth"))}</th><th class="n">${esc(t("colUsed"))}</th><th class="n">${esc(t("colBought"))}</th><th></th></tr></thead><tbody>${d.perMonth.map(m=>`<tr><td>${esc(monthLabel(m.k))}</td><td class="n">${num(m.u)}</td><td class="n">${num(m.b)}</td><td class="bars"><i class="u" style="width:${m.u/mx*100}%"></i><i class="b" style="width:${m.b/mx*100}%"></i></td></tr>`).join("")}</tbody></table>
+    <div class="pg-key"><span><i style="background:#f26b1d"></i>${esc(t("colUsed"))}</span><span><i style="background:#8fbf45"></i>${esc(t("colBought"))}</span></div>`;room=0}
+  else{const top=d.rows.filter(x=>x.u).sort((a,b)=>b.u-a.u).slice(0,5),mx=top[0]?.u||1;
+    if(top.length)first+=`<h2>${esc(t("topUsed"))}</h2><div class="pg-top">${top.map(x=>`<div><span class="pg-pic">${picOf(x.i)}</span><span>${esc(nmOf(x.i.n))}</span><span class="bar"><i style="width:${x.u/mx*100}%"></i></span><b>${num(x.u)} × ${esc(packName(x.i))}</b></div>`).join("")}</div>`;room=top.length?16:21}
+  const lines=[];
+  for(const c of Object.keys(CATS)){const g=d.rows.filter(x=>x.i.c===c).sort((a,b)=>b.u-a.u);if(!g.length)continue;
+    lines.push(`<tr class="cat"><td colspan="5">${esc(CATS[c][L()])}</td></tr>`);
+    for(const x of g)lines.push(`<tr><td><span class="pg-pic">${picOf(x.i)}</span>${esc(nmOf(x.i.n))}</td><td>${esc(packDesc(x.i))}</td><td class="n">${num(x.u)}</td><td class="n">${num(x.b)}</td><td class="n">${x.u?esc(amountOf(x.i,x.u)):"—"}</td></tr>`)}
+  lines.push(`<tr class="tot"><td colspan="2">${esc(t("total"))}</td><td class="n">${num(d.used)}</td><td class="n">${num(d.bought)}</td><td></td></tr>`);
+  const thead=`<thead><tr><th>${esc(t("colItem"))}</th><th>${esc(t("colPack"))}</th><th class="n">${esc(t("colUsed"))}</th><th class="n">${esc(t("colBought"))}</th><th class="n">${esc(t("colAmount"))}</th></tr></thead>`;
+  const pages=[first];let at=0;
+  const table=n=>{const part=lines.slice(at,at+n);at+=n;return`<table class="pg-t">${thead}<tbody>${part.join("")}</tbody></table>`};
+  if(room>0)pages[0]+=`<h2>${esc(t("pantry"))}</h2>`+table(room);
+  while(at<lines.length)pages.push(`<h2>${esc(t("pantry"))}</h2>`+table(26));
+  return pages.map((pg,n)=>pg+`<div class="pg-f"><span>${n===pages.length-1?esc(t("stmtNote")):""}</span><span style="white-space:nowrap">${esc(home.name)} · ${esc(t("pageOf",{a:n+1,b:pages.length}))}</span></div>`);
+}
+function vReports(){
+  const ks=periodKeys(),years=[...new Set(ks.map(k=>k.slice(1,5)))];
+  if(!rKey||(rMode==="month"&&!rKey.startsWith("m"))||(rMode==="year"&&rKey.startsWith("m")))rKey=rMode==="month"?ks[0]:years[0];
+  const opts=rMode==="month"?ks.map(k=>[k,monthLabel(k,true)]):years.map(y=>[y,y]);
+  return`<div class="seg">${[["month",t("monthly")],["year",t("yearly")]].map(([k,v])=>`<button data-rmode="${k}" aria-pressed="${rMode===k}">${esc(v)}</button>`).join("")}</div>
+  <label for="rSel">${esc(t("period"))}</label><select class="field" id="rSel">${opts.map(([k,v])=>`<option value="${k}"${rKey===k?" selected":""}>${esc(v)}</option>`).join("")}</select>
+  <div class="acts"><button class="btn pri" id="pdfDl">${ic("tray-arrow-down")}${esc(t("download"))}</button>${navigator.canShare?`<button class="btn" id="pdfShare">${ic("whatsapp-logo")}${esc(t("share"))}</button>`:""}</div>
+  <p class="note" style="margin-top:-6px">${esc(t("pdfNote"))}</p>
+  <div class="pg-wrap" id="pgWrap">${stmtPages().map(pg=>`<div class="pg-scale"><div class="pg">${pg}</div></div>`).join("")}</div>`;
+}
+function fitPages(){const w=$("pgWrap");if(!w)return;const s=Math.min(1,w.clientWidth/794);for(const sc of w.querySelectorAll(".pg-scale")){sc.style.height=1123*s+"px";sc.firstElementChild.style.transform=`scale(${s})`}}
+window.addEventListener("resize",fitPages);
+const LIBS=["https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js","https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"];
+const loadLib=src=>new Promise((res,rej)=>{const ex=document.querySelector(`script[src="${src}"]`);if(ex&&ex.dataset.ok)return res();const sc=document.createElement("script");sc.src=src;sc.onload=()=>{sc.dataset.ok=1;res()};sc.onerror=()=>{sc.remove();rej(new Error("lib"))};document.head.appendChild(sc)});
+async function makePdf(){
+  for(const l of LIBS)await loadLib(l);
+  try{await document.fonts.ready}catch(e){}
+  const host=document.createElement("div");host.className="pg-host";host.innerHTML=stmtPages().map(pg=>`<div class="pg">${pg}</div>`).join("");document.body.appendChild(host);
+  try{const{jsPDF}=window.jspdf,doc=new jsPDF({unit:"pt",format:"a4",compress:true}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
+    const pgs=[...host.querySelectorAll(".pg")];
+    for(let n=0;n<pgs.length;n++){const c=await window.html2canvas(pgs[n],{scale:2,backgroundColor:"#ffffff",logging:false});if(n)doc.addPage();doc.addImage(c.toDataURL("image/jpeg",.88),"JPEG",0,0,W,H)}
+    doc.setProperties({title:`${t("stmtH")} · ${home.name} · ${periodLabel()}`});return doc}
+  finally{host.remove()}
+}
+const pdfName=()=>`grocery-statement-${String(home.name).replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"")||"home"}-${rMode==="month"?rKey.slice(1,5)+"-"+rKey.slice(5):rKey}.pdf`;
+let pdfBusy=false;
+async function pdfAction(share){
+  if(pdfBusy)return;pdfBusy=true;toast(t("making"));
+  try{const doc=await makePdf();
+    if(share){const f=new File([doc.output("blob")],pdfName(),{type:"application/pdf"});
+      if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:t("stmtH")});else doc.save(pdfName())}
+    else doc.save(pdfName());
+    toast(t("done"))}
+  catch(e){if(e&&e.name==="AbortError")toast(t("done"));else toast(t("pdfFail"))}
+  finally{pdfBusy=false}
+}
+function vMore(){return`<div class="pagehead"><h2>${esc(t("more"))}</h2></div><div class="seg">${["activity","reports","settings"].map(k=>`<button data-more="${k}" aria-pressed="${moreTab===k}">${esc(t(k+"H"))}</button>`).join("")}</div>${moreTab==="activity"?vActivity():moreTab==="reports"?vReports():vSettings()}`}
 function render(){
   headerBits();
   let h;
   if(screen==="app")h=!home?`<p class="hint">${esc(t("loading"))}</p>`:({home:vHome,pantry:vPantry,update:vUpdate,cart:vCart,more:vMore,calendar:vCalendar}[view]||vHome)();
   else h=screen==="welcome"?vWelcome():screen==="owner"?vOwner():screen==="setup"?vSetup():screen==="join"?vJoin():screen==="removed"?vRemoved():`<p class="hint">${esc(t("loading"))}</p>`;
-  $("view").innerHTML=h;
+  $("view").innerHTML=h;fitPages();
   const qi=$("q");if(qi&&render.focusQ){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}
 }
 
 // ===== Dialogs =====
 const sheet=$("sheet"),box=$("box");
-const close=()=>sheet.classList.remove("on");
-function ask(msg,fn){box.innerHTML=`<h2>${esc(msg)}</h2><div class="acts"><button class="btn pri" id="ok">${esc(t("yes"))}</button><button class="btn" id="cx">${esc(t("no"))}</button></div>`;
-  sheet.classList.add("on");$("ok").onclick=()=>{close();fn()};$("cx").onclick=close;$("ok").focus()}
-function langSheet(){box.innerHTML=`<h2>${esc(t("lang"))}</h2><div class="langlist" style="margin-top:12px">${Object.entries(LANGS).map(([k,v])=>`<button data-l="${k}" aria-pressed="${lang===k}">${v}${lang===k?ic("b-check"):""}</button>`).join("")}</div>`;sheet.classList.add("on")}
+let dismissHook=null;
+const close=()=>{sheet.classList.remove("on");const f=dismissHook;dismissHook=null;f&&f()};
+const dlgHead=title=>`<div class="dlg-h"><h2>${esc(title)}</h2><button class="x" data-close="1" aria-label="${esc(t("close"))}">${ic("b-x")}${esc(t("no"))}</button></div>`;
+// Every change asks first: picture, what changes (before → after), a warning if needed, then a big Yes and Cancel.
+function confirmBox(o,fn){
+  const i=o.i;
+  box.innerHTML=`${dlgHead(o.title)}
+  ${i?`<div class="cf-item">${icoOf(i)}<div><b>${esc(nmOf(i.n))}</b><small>${esc(packDesc(i))}</small></div></div>`:""}
+  ${o.list||""}
+  ${(o.rows||[]).length?`<div class="cf-rows">${o.rows.map(([l,a,b2])=>`<div><span>${esc(l)}</span><b>${b2===undefined?esc(String(a)):`${esc(String(a))} <span class="arr">→</span> ${esc(String(b2))}`}</b></div>`).join("")}</div>`:""}
+  ${o.note?`<p class="cf-note">${ic("warning")}<span>${esc(o.note)}</span></p>`:""}
+  <div class="acts cf-acts"><button class="btn pri" id="ok">${esc(o.yes||t("yes"))}</button><button class="btn${o.danger?" danger":""}" id="cx">${esc(t("no"))}</button></div>`;
+  sheet.classList.add("on");dismissHook=o.onCancel||null;$("ok").onclick=()=>{dismissHook=null;close();fn()};$("cx").onclick=close;$("ok").focus();
+}
+function ask(msg,fn){confirmBox({title:msg},fn)}
+function langSheet(){box.innerHTML=`${dlgHead(t("lang"))}<div class="langlist" style="margin-top:12px">${Object.entries(LANGS).map(([k,v])=>`<button data-l="${k}" aria-pressed="${lang===k}">${v}${lang===k?ic("b-check"):""}</button>`).join("")}</div>`;sheet.classList.add("on")}
 function usageBlock(i){
   const u=usage(i),d=new Date(),ks=[0,1,2].map(n=>{const x=new Date(d.getFullYear(),d.getMonth()-n,1);return[monthKey(x.getTime()),x.toLocaleDateString(lang+"-IN",{month:"short"})]});
   const rows=ks.map(([k,lab])=>[lab,+(i.m?.[k])||0,+(i.b?.[k])||0]),mx=Math.max(...rows.flatMap(r=>[r[1],r[2]]),0);
@@ -1046,7 +1199,7 @@ function pickPhoto(id){const inp=document.createElement("input");inp.type="file"
     await B.setPhoto(hid,id,url);save({},[logEntry({id,...home.items[id]},"photo",null,null)])}catch(e){toast(t("netErr"))}};inp.click()}
 function editor(id){
   const it=id?{id,...home.items[id]}:null,defCat=it?it.c:PAGES[page][0];
-  box.innerHTML=`<h2>${esc(t(it?"edit":"newItem"))}</h2>
+  box.innerHTML=`${dlgHead(t(it?"edit":"newItem"))}
   ${it?`<div class="phbox">${icoOf(it)}<div><div class="acts"><button class="btn sm pri" id="phAdd">${ic("tray-arrow-down")}${esc(t(photoOf(id)?"changePhoto":"addPhoto"))}</button>${photoOf(id)?`<button class="btn sm danger" id="phDel">${esc(t("removePhoto"))}</button>`:""}</div><p class="note">${esc(t("photoHint"))}</p></div></div>`:""}
   <label for="fN">${esc(t("name"))}</label><input class="field" id="fN" value="${it?esc(nmOf(it.n)):""}">
   <label for="fC">${esc(t("cat"))}</label><select class="field" id="fC">${Object.keys(CATS).map(k=>`<option value="${k}"${defCat===k?" selected":""}>${esc(CATS[k][L()])}</option>`).join("")}</select>
@@ -1069,13 +1222,13 @@ function editor(id){
     close();toast(t("saved"));
   };
   if(it&&$("fCart"))$("fCart").onclick=()=>{close();addToCart(id)};
-  if(it){$("phAdd").onclick=()=>pickPhoto(id);if($("phDel"))$("phDel").onclick=()=>{delete photos[id];B.setPhoto(hid,id,null).catch(()=>toast(t("netErr")));save({},[logEntry(it,"photo",null,null)]);editor(id);render()}}
+  if(it){$("phAdd").onclick=()=>pickPhoto(id);if($("phDel"))$("phDel").onclick=()=>confirmBox({title:t("cfPhotoDelH"),i:it,yes:t("yesRemove"),danger:1,onCancel:()=>editor(id)},()=>{delete photos[id];B.setPhoto(hid,id,null).catch(()=>toast(t("netErr")));save({},[logEntry(it,"photo",null,null)]);editor(id);render()})}
   if(it)$("fD").onclick=()=>ask(t("delQ"),()=>save({[`items.${id}`]:DEL},[logEntry(it,"del",have(it),null)]));
 }
 function remEditor(id,justSaved){
   const r=id?{id,...home.reminders[id]}:null,sd=r?parseKey(r.start):selDay;
   const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-  box.innerHTML=`<h2>${esc(t(r?"remindersH":"newReminder"))}</h2>
+  box.innerHTML=`${dlgHead(t(r?"remindersH":"newReminder"))}
   <label for="rT">${esc(t("remTitle"))}</label><input class="field" id="rT" value="${r?esc(titleOf(r)):""}">
   <div class="presets">${["p_order","p_count","p_bill"].map(k=>`<button data-preset="${k}">${esc(t(k))}</button>`).join("")}</div>
   <div class="two"><div><label for="rD">${esc(t("remDate"))}</label><input class="field" id="rD" type="date" value="${iso(sd)}"></div>
@@ -1098,49 +1251,57 @@ function remEditor(id,justSaved){
   if(r)$("rDel").onclick=()=>ask(t("delQ"),()=>save({[`reminders.${id}`]:DEL},[]));
 }
 async function copy(txt){try{await navigator.clipboard.writeText(txt);toast(t("copied"))}catch(e){
-  box.innerHTML=`<h2>${esc(t("copy"))}</h2><textarea class="field" id="cpT" style="min-height:220px;font-size:14px">${esc(txt)}</textarea><div class="acts"><button class="btn pri" id="cx">${esc(t("done"))}</button></div>`;
+  box.innerHTML=`${dlgHead(t("copy"))}<textarea class="field" id="cpT" style="min-height:220px;font-size:14px">${esc(txt)}</textarea><div class="acts"><button class="btn pri" id="cx">${esc(t("done"))}</button></div>`;
   sheet.classList.add("on");$("cpT").select();$("cx").onclick=close}}
 
 // ===== Events =====
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b||(b.type==="submit"&&b.form)||b.id==="undoBtn"||b.dataset.preset)return;
   const ds=b.dataset;
+  if(ds.close){close();return}
+  if(screen==="app"&&hasPend()&&!b.closest("#box")&&(ds.v||ds.more||ds.page||b.id==="avatar"||b.id==="logout")){countDialog(()=>b.click());return}
   if(ds.l){lang=ds.l;ls.set("hgp-lang",lang);if(b.closest(".langlist"))close();render();return}
   if(b.id==="langBtn"){langSheet();return}
   if(b.id==="avatar"){view="more";moreTab="settings";render();window.scrollTo(0,0);return}
   if(ds.go){formMsg="";if(ds.go==="welcome"&&location.hash)history.replaceState(null,"",location.pathname);screen=ds.go;render();return}
   if(ds.auth){authMode=ds.auth;formMsg="";render();return}
-  if(ds.v){if(screen!=="app")return;close();flush();if(ds.count)countMode=true;else if(view!==ds.v)countMode=false;if(view!==ds.v)q="";if(ds.v==="calendar")calMonth=null;view=ds.v;render();window.scrollTo(0,0);return}
+  if(ds.v){if(screen!=="app")return;close();if(ds.count)countMode=true;else if(view!==ds.v)countMode=false;if(view!==ds.v)q="";if(ds.v==="calendar")calMonth=null;view=ds.v;render();window.scrollTo(0,0);return}
   if(ds.more){close();view="more";moreTab=ds.more;render();window.scrollTo(0,0);return}
   if(ds.wk){weekOff+=+ds.wk;render();return}
   if(ds.mon){const m=calMonth||new Date(selDay.getFullYear(),selDay.getMonth(),1);calMonth=new Date(m.getFullYear(),m.getMonth()+ +ds.mon,1);render();return}
   if(ds.dayPick){selDay=parseKey(ds.dayPick);render();return}
-  if(ds.rdone){const r=home.reminders?.[ds.rdone];if(!r)return;const k=ds.day,was=r.done?.[k];
+  if(ds.rdone){const r=home.reminders?.[ds.rdone];if(!r)return;const k=ds.day,was=r.done?.[k],rid=ds.rdone;
+    confirmBox({title:t(was?"cfRemUndoH":"cfRemDoneH",{r:titleOf(r)}),rows:[[t("remDate"),parseKey(k).toLocaleDateString(lang+"-IN",{weekday:"short",day:"numeric",month:"short"})],[t("remTime"),r.time||""]],yes:t(was?"yesSave":"markDone")},()=>{
     r.done={...(r.done||{})};if(was)delete r.done[k];else r.done[k]=me().name;render();
-    save({[`reminders.${ds.rdone}.done.${k}`]:was?DEL:me().name},was?[]:[logEntry({id:ds.rdone,n:r.t},"remDone",null,null)]);return}
+    save({[`reminders.${rid}.done.${k}`]:was?DEL:me().name},was?[]:[logEntry({id:rid,n:r.t},"remDone",null,null)])});return}
   if(ds.redit){remEditor(ds.redit);return}
   if(ds.newrem){remEditor(null);return}
-  if(ds.page){flush();page=ds.page;render();return}
+  if(ds.page){page=ds.page;render();return}
   if(ds.who){who=ds.who;render();return}
-  if(ds.edit){flush();editor(ds.edit);return}
-  if(ds.act){act(ds.id,ds.act);return}
+  if(ds.edit){editor(ds.edit);return}
+  if(ds.act){confirmAct(ds.id,ds.act);return}
   if(ds.ch){setCount(ds.ch,"h",+ds.d);return}
   if(ds.co){setCount(ds.co,"o",+ds.d);return}
   if(ds.cinc||ds.cdec){const id=ds.cinc||ds.cdec,v=Math.max(1,(+home.items[id].cart||1)+(ds.cinc?1:-1));home.items[id].cart=v;render();save({[`items.${id}.cart`]:v},[]);return}
-  if(ds.cdel){const i={id:ds.cdel,...home.items[ds.cdel]};save({[`items.${i.id}.cart`]:DEL},[logEntry(i,"cartDel",i.cart,null)]);return}
-  if(ds.addcart){addToCart(ds.addcart);return}
-  if(ds.arr){arrive([ds.arr]);return}
-  if(ds.adopt){const it={id:ds.adopt,...home.items[ds.adopt]},v=+ds.val;close();
-    save({[`items.${it.id}.q`]:v,[`items.${it.id}.by`]:me().name,[`items.${it.id}.at`]:Date.now()},[logEntry(it,"edit",it.q,v)]);toast(t("saved"));return}
+  if(ds.cdel){const i={id:ds.cdel,...home.items[ds.cdel]};confirmBox({title:t("cfCartDelH",{item:nmOf(i.n)}),i,rows:[[t("qty"),`${i.cart} × ${packName(i)}`]],yes:t("yesRemove"),danger:1},()=>save({[`items.${i.id}.cart`]:DEL},[logEntry(i,"cartDel",i.cart,null)]));return}
+  if(ds.addcart){confirmCartAdd(ds.addcart);return}
+  if(ds.arr){const i={id:ds.arr,...home.items[ds.arr]},n=+i.cart||0;confirmBox({title:t("cfArriveH",{item:nmOf(i.n)}),i,rows:[[t("unopened"),have(i),have(i)+n]],yes:t("yesArrived")},()=>arrive([i.id]));return}
+  if(ds.adopt){const it={id:ds.adopt,...home.items[ds.adopt]},v=+ds.val;
+    confirmBox({title:t("cfAdoptH",{item:nmOf(it.n),x:v}),i:it,rows:[[t("needPacks"),num(it.q),v]],yes:t("yesSave")},()=>{
+    save({[`items.${it.id}.q`]:v,[`items.${it.id}.by`]:me().name,[`items.${it.id}.at`]:Date.now()},[logEntry(it,"edit",it.q,v)]);toast(t("saved"))});return}
   if(ds.rm){const x=members.find(m=>m.uid===ds.rm);ask(t("removeQ",{name:x?.name||""}),()=>B.removeMember(hid,ds.rm).catch(()=>toast(t("netErr"))));return}
   if(b.id==="installBtn"&&installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;render()});return}
   if(b.id==="installLater"){ls.set("hgp-install-hide",1);render();return}
-  if(b.id==="countToggle"){if(countMode)flush();countMode=!countMode;render();return}
+  if(ds.rmode){rMode=ds.rmode;rKey=null;render();return}
+  if(b.id==="pdfDl"){pdfAction(false);return}
+  if(b.id==="pdfShare"){pdfAction(true);return}
+  if(b.id==="countToggle"){if(!countMode){countMode=true;render();return}if(!hasPend()){discardCount();countMode=false;toast(t("noChanges"));render();return}countDialog(()=>{countMode=false});return}
   if(b.id==="fab"){view==="pantry"?editor(null):remEditor(null);return}
   if(b.id==="copyList"){copy(listText());return}
-  if(b.id==="allArrived"){ask(t("allArrivedQ"),()=>arrive(items().filter(inCart).map(i=>i.id)));return}
+  if(b.id==="allArrived"){const list=items().filter(inCart);
+    confirmBox({title:t("cfArriveAllH"),list:`<div class="cf-list">${list.map(i=>`<div class="cf-li">${icoOf(i)}<div><b>${esc(nmOf(i.n))}</b><small>+${i.cart} × ${esc(packDesc(i))}</small></div></div>`).join("")}</div>`,note:t("allArrivedQ"),yes:t("yesArrived")},()=>arrive(list.map(i=>i.id)));return}
   if(b.id==="changeCode"){ask(t("changeQ"),()=>B.changeCode(hid,home.code,genCode()).catch(()=>toast(t("netErr"))));return}
-  if(b.id==="logout"){ask(t("logoutQ"),async()=>{flush();stopWatching();ls.set("hgp-hid",null);hid=null;home=null;busy=true;try{await B.logout()}catch(e){}busy=false;screen="welcome";render()});return}
+  if(b.id==="logout"){ask(t("logoutQ"),async()=>{stopWatching();ls.set("hgp-hid",null);hid=null;home=null;busy=true;try{await B.logout()}catch(e){}busy=false;screen="welcome";render()});return}
   if(b.id==="forgot"){const em=$("em").value.trim();if(!em){formMsg=`<p class="err">${esc(t("needFields"))}</p>`;render();return}
     B.reset(em).then(()=>{formMsg=`<p class="ok">${esc(t("resetSent"))}</p>`;render()},()=>{formMsg=`<p class="err">${esc(t("netErr"))}</p>`;render()});return}
 });
@@ -1160,7 +1321,8 @@ document.addEventListener("submit",async e=>{
   }catch(err){fail(errText(err))}
 });
 document.addEventListener("change",e=>{
-  if(e.target.id==="cycleSel"){const v=+e.target.value;home.cycle=v;save({cycle:v},[]);render();return}
+  if(e.target.id==="cycleSel"){const v=+e.target.value,old=cycle();confirmBox({title:t("cfCycleH",{d:v}),rows:[[t("cycleH"),t("every",{d:old}),t("every",{d:v})]],yes:t("yesSave"),onCancel:render},()=>{home.cycle=v;save({cycle:v},[]);render()});return}
+  if(e.target.id==="rSel"){rKey=e.target.value;render();return}
   if(e.target.id==="langSel"){lang=e.target.value;ls.set("hgp-lang",lang);render()}
 });
 document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value;render.focusQ=true;render();render.focusQ=false}});
